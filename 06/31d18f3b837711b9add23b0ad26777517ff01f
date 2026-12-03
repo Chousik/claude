@@ -1,0 +1,14 @@
+lab1/02_vm.sh
+  h_57ec2d7b28ae8a 41-45,72-91,93,106-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0631d18f3b837711b9add23b0ad26777517ff01f",
+  "prompts": {},
+  "humans": {
+    "h_57ec2d7b28ae8a": {
+      "author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
