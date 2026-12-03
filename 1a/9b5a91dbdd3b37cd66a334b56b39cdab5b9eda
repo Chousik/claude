@@ -1,0 +1,40 @@
+lab1/00_prereq.sh
+  h_57ec2d7b28ae8a 26-27
+lab1/01_host.sh
+  h_57ec2d7b28ae8a 3,9-15,26-38,42,63-84,86,88
+lab1/02_vm.sh
+  h_57ec2d7b28ae8a 62-69,72,75-77,96,118
+lab1/03_container.sh
+  h_57ec2d7b28ae8a 9-13,42-48,51,56,58-59
+lab1/05_summary.sh
+  h_57ec2d7b28ae8a 2,6,9-10,14-15,17-38,41-66,69,71-72,74,76-89,91-95
+lab1/REPORT.md
+  h_57ec2d7b28ae8a 1-195
+lab1/benchmark.sh
+  h_57ec2d7b28ae8a 66
+lab1/lib.sh
+  h_57ec2d7b28ae8a 10,25,31,59-78
+lab1/results/hard_mac1/cgroup_inside_vm.sh
+  h_57ec2d7b28ae8a 1-31
+lab1/results/hard_mac1/cgroup_v2_throttling.txt
+  h_57ec2d7b28ae8a 1-60
+lab1/results/hard_mac1/launch_time_mac1.txt
+  h_57ec2d7b28ae8a 1
+lab1/results/hard_mac1/nsenter.txt
+  h_57ec2d7b28ae8a 1-63
+lab1/results/hard_mac1/run.log
+  h_57ec2d7b28ae8a 1-129
+lab1/run_all.sh
+  h_57ec2d7b28ae8a 11-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1a9b5a91dbdd3b37cd66a334b56b39cdab5b9eda",
+  "prompts": {},
+  "humans": {
+    "h_57ec2d7b28ae8a": {
+      "author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
