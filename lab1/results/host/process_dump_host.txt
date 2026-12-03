@@ -1,0 +1,11 @@
+# ps (аналог ps -efL для macOS: ps -M показывает потоки)
+USER      PID   TT   %CPU STAT PRI     STIME     UTIME COMMAND
+chousik 54089 s009    0.0 S    31T   0:00.00   0:00.00 iperf3 -s -p 5201
+        54089        88.8 R    31T   0:03.12   0:00.08 
+chousik 54099 s009    0.0 S    31T   0:00.00   0:00.00 iperf3 -c 127.0.0.1 -p 5201 -f g -n 150G
+        54099        96.9 R    31T   0:03.47   0:00.05 
+
+# ps -axo ... | grep iperf3
+  PID  PPID  %CPU %MEM    RSS COMM
+54089 54084  88.8  0.0   2768 iperf3
+54099 54098  96.9  0.0   2800 iperf3
