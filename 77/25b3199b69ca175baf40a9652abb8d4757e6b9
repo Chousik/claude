@@ -1,0 +1,23 @@
+Dockerfile
+  s_d3f5c25d190f4f::t_ff985129dbc344 1-26
+config-azat-usa.json
+  s_d3f5c25d190f4f::t_3163e57ec0c694 1-148
+privoxy.conf
+  s_d3f5c25d190f4f::t_418f4add00e615 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7725b3199b69ca175baf40a9652abb8d4757e6b9",
+  "prompts": {},
+  "sessions": {
+    "s_d3f5c25d190f4f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2290b-4f31-7661-b795-176591130112",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
