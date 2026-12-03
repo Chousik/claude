@@ -1,0 +1,28 @@
+lab1/01_host.sh
+  h_57ec2d7b28ae8a 15,23,28
+lab1/02_vm.sh
+  h_57ec2d7b28ae8a 64,66,79,91,116
+lab1/03_container.sh
+  h_57ec2d7b28ae8a 11,45,51,81
+lab1/04_hardtrack.sh
+  h_57ec2d7b28ae8a 10,21,33,37
+lab1/05_summary.sh
+  h_57ec2d7b28ae8a 29-35,49-50,56-58,66-68
+lab1/README.md
+  h_57ec2d7b28ae8a 10-11,47,51,127
+lab1/benchmark.sh
+  h_57ec2d7b28ae8a 4,6-13,18,33-38,40,47-49,52-53,57-58,60-61
+lab1/lib.sh
+  h_57ec2d7b28ae8a 29-31,34-36,46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c91add3a55fab852b96da690da83d6c08df35786",
+  "prompts": {},
+  "humans": {
+    "h_57ec2d7b28ae8a": {
+      "author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
