@@ -1,0 +1,107 @@
+services:
+  firefox:
+    image: jlesage/firefox:latest
+    container_name: firefox-safe
+    hostname: firefox
+    restart: unless-stopped
+    shm_size: 2gb
+
+    ports:
+      - "127.0.0.1:5800:5800"
+      - "127.0.0.1:5900:5900"
+
+    environment:
+      TZ: America/New_York
+      LANG: en_US.UTF-8
+      FF_PREF_LANGUAGE: 'intl.accept_languages="en-US,en"'
+
+      # Retina MacBook Pro 16
+      DISPLAY_WIDTH: "1728"
+      DISPLAY_HEIGHT: "1000"
+      FF_PREF_HIDPI: 'layout.css.devPixelsPerPx="2"'
+
+      # SOCKS5
+      ALL_PROXY: socks5://host.docker.internal:10808
+      FF_PREF_PROXY_TYPE: "network.proxy.type=1"
+      FF_PREF_PROXY_HOST: 'network.proxy.socks="host.docker.internal"'
+      FF_PREF_PROXY_PORT: "network.proxy.socks_port=10808"
+      FF_PREF_PROXY_VERSION: "network.proxy.socks_version=5"
+      FF_PREF_PROXY_DNS: "network.proxy.socks_remote_dns=true"
+
+      # Privacy
+      WEB_HOST_CLIPBOARD_SYNC: "1"
+      SECURE_CONNECTION: "1"
+      XVNC_SERVER_CUSTOM_PARAMS: "-SendPrimary=0"
+      FF_PREF_WEBRTC: "media.peerconnection.enabled=false"
+      FF_PREF_GEO: "geo.enabled=false"
+
+    volumes:
+      - firefox-config:/config
+
+    security_opt:
+      - no-new-privileges:true
+
+    networks:
+      - browser-net
+
+  claude:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: claude-safe
+    hostname: workstation
+
+    stdin_open: true
+    tty: true
+    init: true
+    working_dir: /workspace
+
+    environment:
+      TZ: America/New_York
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+      TERM: xterm-256color
+      COLORTERM: truecolor
+      USER: node
+      LOGNAME: node
+      SHELL: /bin/bash
+
+      HTTP_PROXY: http://127.0.0.1:8118
+      HTTPS_PROXY: http://127.0.0.1:8118
+      ALL_PROXY: http://127.0.0.1:8118
+
+      DISABLE_TELEMETRY: "1"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+
+    volumes:
+      - /Users/chousik/IdeaProjects:/workspace:rw
+      - claude-config:/home/node/.claude
+      - claude-home:/home/node
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 4g
+    cpus: 2
+
+    networks:
+      - claude-net
+
+volumes:
+  firefox-config:
+    external: true
+    name: firefox-config
+
+  claude-config:
+  claude-home:
+
+networks:
+  browser-net:
+    driver: bridge
+
+  claude-net:
+    driver: bridge

@@ -1,0 +1,148 @@
+{
+  "dns": {
+    "queryStrategy": "UseIPv4"
+  },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 10808,
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ],
+        "enabled": true,
+        "excludedDomains": [],
+        "metadataOnly": false,
+        "routeOnly": true
+      },
+      "tag": "socks-in"
+    },
+    {
+      "listen": "127.0.0.1",
+      "port": 10820,
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ],
+        "enabled": true,
+        "excludedDomains": [],
+        "metadataOnly": false,
+        "routeOnly": true
+      },
+      "tag": "socks-direct"
+    }
+  ],
+  "log": {
+    "loglevel": "warning",
+    "dnsLog": false
+  },
+  "outbounds": [
+    {
+      "protocol": "vless",
+      "settings": {
+        "testpre": null,
+        "testseed": null,
+        "vnext": [
+          {
+            "address": "vpsville.fpfn222.abrdns.com",
+            "port": 443,
+            "users": [
+              {
+                "encryption": "none",
+                "flow": "xtls-rprx-vision",
+                "id": "f40d9a38-4662-038f-845d-8f71b218be07",
+                "level": 8,
+                "security": "auto"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "finalmask": {
+          "tcp": [
+            {
+              "settings": {
+                "delay": "10-20",
+                "length": "100-200",
+                "packets": "tlshello"
+              },
+              "type": "fragment"
+            }
+          ]
+        },
+        "isCustomFinalmask": true,
+        "network": "tcp",
+        "security": "tls",
+        "tcpSettings": {
+          "header": {
+            "type": "none"
+          }
+        },
+        "tlsSettings": {
+          "allowInsecure": false,
+          "disableSystemRoot": false,
+          "enableSessionResumption": false,
+          "fingerprint": "chrome",
+          "serverName": "vpsville.fpfn222.abrdns.com"
+        }
+      },
+      "tag": "proxy"
+    },
+    {
+      "protocol": "freedom",
+      "tag": "direct"
+    },
+    {
+      "protocol": "blackhole",
+      "tag": "block"
+    }
+  ],
+  "policy": {
+    "levels": {
+      "8": {
+        "bufferSize": 3,
+        "connIdle": 300,
+        "downlinkOnly": 4,
+        "handshake": 3,
+        "uplinkOnly": 2
+      }
+    },
+    "system": {}
+  },
+  "remarks": "🇺🇸США",
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      {
+        "inboundTag": [
+          "socks-direct"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "domain": [
+          "domain:ru",
+          "domain:xn--p1ai",
+          "domain:рф"
+        ],
+        "outboundTag": "direct"
+      }
+    ]
+  }
+}
