@@ -66,7 +66,7 @@ CPID=$(docker inspect -f '{{.State.Pid}}' "$CNAME")
   echo; echo "# macOS: процесс VM, в которой работает Docker"
   ps -axo pid,%cpu,%mem,rss,comm | grep -Ei 'PID|com.docker|virtualization|qemu|colima|limactl|vfkit' | grep -v grep || true
 } > "$OUT/macos_view_of_container.txt" 2>&1
-docker exec "$CNAME" pkill -f "iperf3 -[c]" || true   # снимки сделаны — прерываем нагрузку
+docker exec "$CNAME" pkill -KILL -f "iperf3 -[c]" || true   # снимки сделаны — прерываем (SIGTERM iperf3 перехватывает)
 docker wait "$CNAME" >/dev/null
 docker logs "$CNAME" > "$OUT/monitored_run.txt" 2>&1
 docker rm "$CNAME" >/dev/null

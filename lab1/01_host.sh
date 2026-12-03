@@ -38,7 +38,7 @@ pids=$(pgrep -d, iperf3 || true)
   echo; echo "# ps -axo ... | grep iperf3"
   ps -axo pid,ppid,%cpu,%mem,rss,comm | grep -E 'PID|iperf3|benchmark' | grep -v grep || true
 } > "$OUT/process_dump_host.txt" 2>&1
-pkill -f "iperf3 -[c]" || true   # снимки сделаны — прерываем нагрузку, чтобы не ждать
+pkill -KILL -f "iperf3 -[c]" || true   # снимки сделаны — прерываем (SIGTERM iperf3 перехватывает)
 wait "$BG" || true
 head -n 25 "$OUT/top_host.txt"
 grep -E 'real|maximum resident' "$OUT/monitored_run.txt" || true

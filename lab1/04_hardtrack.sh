@@ -12,7 +12,7 @@ HT_BIG="${HT_BIG:-4G}"; HT_SMALL="${HT_SMALL:-400M}"
 # ---------- A) cgroups v2 + eBPF в ВМ ----------
 log "A) cgroups v2 в ВМ $VM_NAME (cpu.max=$CPU_QUOTA/100000)"
 multipass start "$VM_NAME" 2>/dev/null || true
-multipass exec "$VM_NAME" -- sudo bash -c 'command -v bpftrace >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bpftrace >/dev/null' || warn "bpftrace не установился"
+multipass exec "$VM_NAME" -- sudo bash -c 'command -v bpftrace >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bpftrace >/dev/null' < /dev/null || warn "bpftrace не установился"
 multipass transfer "$LAB_DIR/benchmark.sh" "$VM_NAME:/home/ubuntu/benchmark.sh"
 
 cat > "$OUT/cgroup_inside_vm.sh" <<EOF
@@ -49,7 +49,7 @@ fi
 sleep 1; rmdir \$CG 2>/dev/null || true
 EOF
 multipass transfer "$OUT/cgroup_inside_vm.sh" "$VM_NAME:/home/ubuntu/cgroup_inside_vm.sh"
-multipass exec "$VM_NAME" -- sudo bash /home/ubuntu/cgroup_inside_vm.sh 2>&1 | tee "$OUT/cgroup_v2_throttling.txt"
+multipass exec "$VM_NAME" -- sudo bash /home/ubuntu/cgroup_inside_vm.sh < /dev/null 2>&1 | tee "$OUT/cgroup_v2_throttling.txt"
 
 # ---------- B) nsenter ----------
 if command -v docker >/dev/null && docker info >/dev/null 2>&1; then

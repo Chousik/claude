@@ -3,6 +3,9 @@
 # Вариант 3: Network-bound (iperf3), лимиты 1 vCPU / 4 GB RAM.
 # Совместимо с bash 3.2 (системный bash в macOS).
 
+# Homebrew (Apple Silicon и Intel) — на случай запуска не из login-shell (ssh, cron)
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RESULTS="$LAB_DIR/results"
 

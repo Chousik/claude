@@ -2,6 +2,7 @@ FROM node:22-bookworm-slim
 
 RUN apt-get update && apt-get install -y \
     git \
+    openssh-client \
     curl \
     python3 \
     python3-pip \

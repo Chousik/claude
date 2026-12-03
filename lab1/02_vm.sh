@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 OUT="$RESULTS/vm"; mkdir -p "$OUT"
 command -v multipass >/dev/null || die "multipass не найден (./00_prereq.sh)"
-VMX() { multipass exec "$VM_NAME" -- "$@"; }
+VMX() { multipass exec "$VM_NAME" -- "$@" < /dev/null; }  # </dev/null: иначе multipass exec может зависнуть на чтении stdin
 
 if multipass info "$VM_NAME" >/dev/null 2>&1; then
   if [ "${FRESH:-0}" = "1" ]; then
@@ -82,7 +82,7 @@ VMX top -b -n 1 | head -n 20 > "$OUT/top_vm_inside.txt" 2>&1 || true
     ps -M -p "$qpid" || true
   fi
 } > "$OUT/host_view_of_vm.txt" 2>&1
-VMX pkill -f "iperf3 -[c]" || true   # снимки сделаны — прерываем нагрузку
+VMX pkill -KILL -f "iperf3 -[c]" || true   # снимки сделаны — прерываем (SIGTERM iperf3 перехватывает)
 wait "$BG" || true
 grep -cE '' "$OUT/process_dump_vm_inside.txt" | xargs echo "строк в process_dump_vm_inside.txt:"
 grep -E 'iperf3|benchmark' "$OUT/process_dump_vm_inside.txt" | head || true
