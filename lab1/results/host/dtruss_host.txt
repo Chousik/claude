@@ -1,1 +1,0 @@
-strace недоступен в macOS; dtruss пропущен (запустите DTRUSS=1 ./01_host.sh, если SIP отключён).

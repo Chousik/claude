@@ -1,8 +1,0 @@
-ProductName:		macOS
-ProductVersion:		15.8.3
-BuildVersion:		24H241
-Darwin MacBook-Pro-Zahar.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:04 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_T6030 arm64
-CPU: Apple M3 Pro
-ncpu: 11  memsize: 19327352832
-iperf 3.22.1 (cJSON 1.7.15)
-BIG_SIZE=20G SMALL_SIZE=2G RUNS=3

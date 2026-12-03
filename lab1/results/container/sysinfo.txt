@@ -1,3 +1,0 @@
-Client 27.3.1 / Server 27.3.1
-OS=Docker Desktop Kernel=6.10.11-linuxkit NCPU=11 Mem=8217829376 Cgroup=2
-LIMITS=--cpus=1.0 --memory=4g

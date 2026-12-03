@@ -26,13 +26,14 @@ RUNS="${RUNS:-3}"                 # число повторов для заме�
 BOOT_RUNS="${BOOT_RUNS:-3}"       # число замеров cold boot ВМ
 CT_START_RUNS="${CT_START_RUNS:-5}" # число замеров старта контейнера
 
-# Объёмы трафика для замеров времени (см. benchmark.sh)
+# Длительность каждой фазы нагрузки, c (benchmark.sh работает в режиме iperf3 -t).
+# DURATION=0 — режим фиксированного объёма BIG_SIZE/SMALL_SIZE (неточен, см. benchmark.sh)
+export DURATION="${DURATION:-10}"
 export BIG_SIZE="${BIG_SIZE:-20G}"
 export SMALL_SIZE="${SMALL_SIZE:-2G}"
-# Уменьшенные объёмы для прогонов под strace/dtruss (трассировка замедляет
-# каждый syscall в десятки раз, нужен только профиль вызовов, а не время)
-STRACE_BIG="${STRACE_BIG:-2G}"
-STRACE_SMALL="${STRACE_SMALL:-200M}"
+# Короткие фазы для прогонов под strace (трассировка замедляет каждый syscall,
+# нужен только профиль вызовов, а не скорость)
+STRACE_DURATION="${STRACE_DURATION:-3}"
 
 TIMEFMT='TIME real=%R user=%U sys=%S'
 
@@ -42,10 +43,9 @@ log()     { printf '\n\033[1;34m[%s] %s\033[0m\n' "$(date +%H:%M:%S)" "$*"; }
 warn()    { printf '\033[1;33mWARN: %s\033[0m\n' "$*" >&2; }
 die()     { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
-# Увеличенный объём для прогонов с мониторингом (снимки ps/top/docker top
-# должны попасть В МОМЕНТ работы нагрузки; в Linux 20G передаётся за ~3 с)
-MON_BIG="${MON_BIG:-150G}"
-MON_SMALL="${MON_SMALL:-5G}"
+# Длинные фазы для прогонов с мониторингом: снимки ps/top/docker top должны попасть
+# В МОМЕНТ работы нагрузки (после снимков нагрузка прерывается)
+MON_DURATION="${MON_DURATION:-30}"
 
 # wait_for CMD... — ждать (до 60 с), пока команда не вернёт 0, затем ещё 2 с
 wait_for() {

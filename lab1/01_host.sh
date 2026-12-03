@@ -12,7 +12,7 @@ log "Сведения о хосте → $OUT/sysinfo.txt"
   echo "CPU: $(sysctl -n machdep.cpu.brand_string 2>/dev/null)"
   echo "ncpu: $(sysctl -n hw.ncpu)  memsize: $(sysctl -n hw.memsize)"
   iperf3 --version | head -1
-  echo "BIG_SIZE=$BIG_SIZE SMALL_SIZE=$SMALL_SIZE RUNS=$RUNS"
+  echo "DURATION=${DURATION}s per phase RUNS=$RUNS"
 } > "$OUT/sysinfo.txt" 2>&1
 cat "$OUT/sysinfo.txt"
 
@@ -20,12 +20,12 @@ cat "$OUT/sysinfo.txt"
 for i in $(seq 1 "$RUNS"); do
   log "Host: прогон $i/$RUNS (time ./benchmark.sh)"
   ( TIMEFORMAT="$TIMEFMT"; time bash "$LAB_DIR/benchmark.sh" ) > "$OUT/run_$i.txt" 2>&1
-  grep -E 'receiver|WORKLOAD|TIME' "$OUT/run_$i.txt"
+  grep -E 'receiver|MBPS|WORKLOAD|TIME' "$OUT/run_$i.txt"
 done
 
 # 2) Прогон под наблюдением: пиковый RSS + снимки top/ps во время работы
 log "Host: прогон с мониторингом (top, ps -M, /usr/bin/time -l)"
-BIG_SIZE="$MON_BIG" SMALL_SIZE="$MON_SMALL" \
+DURATION="$MON_DURATION" \
   /usr/bin/time -l bash "$LAB_DIR/benchmark.sh" > "$OUT/monitored_run.txt" 2>&1 &
 BG=$!
 wait_for pgrep -f "iperf3 -[c]"

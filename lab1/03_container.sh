@@ -8,7 +8,7 @@ docker info >/dev/null 2>&1 || die "Docker daemon не запущен"
 
 LIMITS="--cpus=${LIMIT_CPUS}.0 --memory=${LIMIT_MEM_GB}g"
 MOUNT="-v $LAB_DIR:/app:ro"
-ENVS="-e BIG_SIZE=$BIG_SIZE -e SMALL_SIZE=$SMALL_SIZE"
+ENVS="-e DURATION=$DURATION"
 CNAME=lab1-bench
 docker rm -f "$CNAME" >/dev/null 2>&1 || true
 
@@ -42,13 +42,13 @@ for i in $(seq 1 "$RUNS"); do
     bash -c 'time bash /app/benchmark.sh' > "$OUT/run_$i.txt" 2>&1
   T1=$(now)
   echo "DOCKER_RUN_TOTAL_SECONDS=$(elapsed "$T0" "$T1")" >> "$OUT/run_$i.txt"
-  grep -E 'receiver|WORKLOAD|TIME|TOTAL' "$OUT/run_$i.txt"
+  grep -E 'receiver|MBPS|WORKLOAD|TIME|TOTAL' "$OUT/run_$i.txt"
 done
 fi
 
 # 3.2) Ключевой эксперимент: видимость процессов контейнера
 log "Container: прогон с мониторингом (docker top, ps с хоста)"
-docker run -d --name "$CNAME" $LIMITS $MOUNT -e BIG_SIZE=$MON_BIG -e SMALL_SIZE=$MON_SMALL "$IMAGE" \
+docker run -d --name "$CNAME" $LIMITS $MOUNT -e DURATION=$MON_DURATION "$IMAGE" \
   /usr/bin/time -v bash /app/benchmark.sh > /dev/null
 wait_for docker exec "$CNAME" pgrep -f "iperf3 -[c]"
 docker top "$CNAME" > "$OUT/docker_top.txt" 2>&1 || true
@@ -78,7 +78,7 @@ if [ "${MON_ONLY:-0}" != "1" ]; then
 # 3.3) Syscalls в контейнере (уменьшенный объём)
 log "Container: strace -f -c (--privileged)"
 docker run --rm --privileged $LIMITS $MOUNT -v "$OUT":/out \
-  -e BIG_SIZE="$STRACE_BIG" -e SMALL_SIZE="$STRACE_SMALL" "$IMAGE" \
+  -e DURATION="$STRACE_DURATION" "$IMAGE" \
   strace -f -c -o /out/strace_container.txt bash /app/benchmark.sh > "$OUT/strace_run.txt" 2>&1 || true
 head -n 10 "$OUT/strace_container.txt" || true
 fi

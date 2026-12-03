@@ -26,9 +26,13 @@ rss_linux() { r=$(sed -n 's/.*Maximum resident set size (kbytes): //p' "$1" 2>/d
 rss_mac()   { r=$(awk '/maximum resident set size/ {printf "%.0f MB", $1/1024/1024}' "$1" 2>/dev/null;); echo "${r:-n/a}"; }
 
 H="$RESULTS/host"; V="$RESULTS/vm"; C="$RESULTS/container"
-hW=$(med WORKLOAD_SECONDS "$H"/run_*.txt); vW=$(med WORKLOAD_SECONDS "$V"/run_*.txt); cW=$(med WORKLOAD_SECONDS "$C"/run_*.txt)
-h1=$(med PHASE1_SECONDS "$H"/run_*.txt);   v1=$(med PHASE1_SECONDS "$V"/run_*.txt);   c1=$(med PHASE1_SECONDS "$C"/run_*.txt)
-h2=$(med PHASE2_SECONDS "$H"/run_*.txt);   v2=$(med PHASE2_SECONDS "$V"/run_*.txt);   c2=$(med PHASE2_SECONDS "$C"/run_*.txt)
+hB=$(med PHASE1_MBPS "$H"/run_*.txt); vB1=$(med PHASE1_MBPS "$V"/run_*.txt); cB=$(med PHASE1_MBPS "$C"/run_*.txt)
+hS=$(med PHASE2_MBPS "$H"/run_*.txt); vS=$(med PHASE2_MBPS "$V"/run_*.txt); cS2=$(med PHASE2_MBPS "$C"/run_*.txt)
+# Эквивалентное время передачи фиксированного объёма: 20 GiB bulk + 2 GiB small (c)
+teq() { awk -v b="$1" -v s="$2" 'BEGIN { if (b=="n/a"||s=="n/a"||b==0||s==0) { print "n/a"; exit }
+  printf "%.2f", 20*2^30*8/(b*1e6) + 2*2^30*8/(s*1e6) }'; }
+hW=$(teq "$hB" "$hS"); vW=$(teq "$vB1" "$vS"); cW=$(teq "$cB" "$cS2")
+g() { awk -v m="$1" 'BEGIN { if (m=="n/a") print "n/a"; else printf "%.2f", m/1000 }'; }
 vB=$(med BOOT_SECONDS "$V/boot_times.txt"); cS=$(med START_SECONDS "$C/start_times.txt")
 vL=$(vals LAUNCH_SECONDS "$V/launch_time.txt"); vL=${vL:-n/a}
 hostdtr="n/a (macOS: нет strace, dtruss блокируется SIP)"
@@ -42,15 +46,16 @@ cat > "$S" <<EOF
 # Сводка измерений (сгенерировано 05_summary.sh, $(date '+%Y-%m-%d %H:%M'))
 
 Вариант 3 — Network-bound (iperf3, TCP loopback), лимиты 1 vCPU / ${LIMIT_MEM_GB} GB RAM.
-Объём: Phase 1 = ${BIG_SIZE} bulk, Phase 2 = ${SMALL_SIZE} сообщениями по 1K. Медиана из ${RUNS} прогонов.
+Нагрузка: iperf3 -t ${DURATION} c на фазу (Phase 1 — bulk, Phase 2 — сообщения по 1K). Медиана из ${RUNS} прогонов.
+Время Workload = эквивалентное время передачи 20 GiB bulk + 2 GiB мелкими сообщениями при измеренной скорости.
 
 | Метрика | Baseline (Host, macOS) | ВМ (multipass) | Контейнер (Docker) |
 |---|---|---|---|
 | Время старта среды (sec) | 0 | cold boot ${vB} (launch с нуля: ${vL}) | ${cS} |
 | Время выполнения Workload (sec) | ${hW} | ${vW} | ${cW} |
-| Phase 1 bulk: время / Gbit/s | ${h1} / $(gbps "$BIG_SIZE" "$h1") | ${v1} / $(gbps "$BIG_SIZE" "$v1") | ${c1} / $(gbps "$BIG_SIZE" "$c1") |
-| Phase 2 small: время / Gbit/s | ${h2} / $(gbps "$SMALL_SIZE" "$h2") | ${v2} / $(gbps "$SMALL_SIZE" "$v2") | ${c2} / $(gbps "$SMALL_SIZE" "$c2") |
-| Overhead по времени (%) | 0% | $(pct "$vW" "$hW") | $(pct "$cW" "$hW") |
+| Phase 1 bulk, Gbit/s | $(g "$hB") | $(g "$vB1") ($(pct "$vB1" "$hB")) | $(g "$cB") ($(pct "$cB" "$hB")) |
+| Phase 2 small 1K, Gbit/s | $(g "$hS") | $(g "$vS") ($(pct "$vS" "$hS")) | $(g "$cS2") ($(pct "$cS2" "$hS")) |
+| Overhead по времени Workload (%) | 0% | $(pct "$vW" "$hW") | $(pct "$cW" "$hW") |
 | Peak RSS нагрузки | $(rss_mac "$H/monitored_run.txt") | $(rss_linux "$V/monitored_run.txt") | $(rss_linux "$C/monitored_run.txt") |
 | Цена среды по RAM (с хоста) | — | процесс гипервизора: ${qemu_rss:-n/a} | docker stats: ${dstats:-n/a} |
 | Топ-3 syscalls по времени (без wait4 — ожидание bash) | ${hostdtr} | $(top3 "$V/strace_vm.txt") | $(top3 "$C/strace_container.txt") |
@@ -58,9 +63,9 @@ cat > "$S" <<EOF
 | PID процесса виден с Хоста? | Да | Нет (только процесс гипервизора) | Да (из ядра Linux Docker VM; из macOS — нет) |
 
 Сырые значения:
-- Host WORKLOAD: $(list WORKLOAD_SECONDS "$H"/run_*.txt)
-- VM WORKLOAD: $(list WORKLOAD_SECONDS "$V"/run_*.txt) | boot: $(list BOOT_SECONDS "$V/boot_times.txt")
-- Container WORKLOAD: $(list WORKLOAD_SECONDS "$C"/run_*.txt) | start: $(list START_SECONDS "$C/start_times.txt")
+- Host Mbit/s bulk: $(list PHASE1_MBPS "$H"/run_*.txt)| small: $(list PHASE2_MBPS "$H"/run_*.txt)
+- VM Mbit/s bulk: $(list PHASE1_MBPS "$V"/run_*.txt)| small: $(list PHASE2_MBPS "$V"/run_*.txt) | boot: $(list BOOT_SECONDS "$V/boot_times.txt")
+- Container Mbit/s bulk: $(list PHASE1_MBPS "$C"/run_*.txt)| small: $(list PHASE2_MBPS "$C"/run_*.txt) | start: $(list START_SECONDS "$C/start_times.txt")
 EOF
 cat "$S"
 echo; echo "→ $S"

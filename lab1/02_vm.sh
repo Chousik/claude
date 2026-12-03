@@ -61,9 +61,9 @@ if [ "${MON_ONLY:-0}" != "1" ]; then
 # 2.2) time ./benchmark.sh × RUNS
 for i in $(seq 1 "$RUNS"); do
   log "VM: прогон $i/$RUNS"
-  VMX env BIG_SIZE="$BIG_SIZE" SMALL_SIZE="$SMALL_SIZE" TIMEFORMAT="$TIMEFMT" \
+  VMX env DURATION="$DURATION" TIMEFORMAT="$TIMEFMT" \
     bash -c 'time bash /home/ubuntu/benchmark.sh' > "$OUT/run_$i.txt" 2>&1
-  grep -E 'receiver|WORKLOAD|TIME' "$OUT/run_$i.txt"
+  grep -E 'receiver|MBPS|WORKLOAD|TIME' "$OUT/run_$i.txt"
 done
 fi
 
@@ -76,7 +76,7 @@ cat > "$OUT/mon_inside_vm.sh" <<'EOF'
 #!/usr/bin/env bash
 set -u
 D=/home/ubuntu/mon; rm -rf "$D"; mkdir -p "$D"
-BIG_SIZE="$1" SMALL_SIZE="$2" /usr/bin/time -v bash /home/ubuntu/benchmark.sh > "$D/monitored_run.txt" 2>&1 &
+DURATION="$1" /usr/bin/time -v bash /home/ubuntu/benchmark.sh > "$D/monitored_run.txt" 2>&1 &
 BG=$!
 for i in $(seq 1 120); do pgrep -f "iperf3 -[c]" >/dev/null && break; sleep 0.5; done
 sleep 2
@@ -88,7 +88,7 @@ wait "$BG"
 echo "MON_INSIDE_DONE"
 EOF
 multipass transfer "$OUT/mon_inside_vm.sh" "$VM_NAME:/home/ubuntu/mon_inside_vm.sh"
-VMX bash /home/ubuntu/mon_inside_vm.sh "$MON_BIG" "$MON_SMALL" > "$OUT/mon_inside_vm.log" 2>&1 &
+VMX bash /home/ubuntu/mon_inside_vm.sh "$MON_DURATION" > "$OUT/mon_inside_vm.log" 2>&1 &
 BG=$!
 sleep 6   # нагрузка в ВМ стартует за ~2-3 с, снимки хоста попадают в окно
 {
@@ -113,7 +113,7 @@ head -n 8 "$OUT/host_view_of_vm.txt"
 if [ "${MON_ONLY:-0}" != "1" ]; then
 # Syscalls внутри ВМ (уменьшенный объём — strace сильно тормозит каждый вызов)
 log "VM: strace -f -c"
-VMX env BIG_SIZE="$STRACE_BIG" SMALL_SIZE="$STRACE_SMALL" \
+VMX env DURATION="$STRACE_DURATION" \
   strace -f -c -o /home/ubuntu/strace_vm.txt bash /home/ubuntu/benchmark.sh > "$OUT/strace_run.txt" 2>&1 || true
 VMX cat /home/ubuntu/strace_vm.txt > "$OUT/strace_vm.txt"
 head -n 10 "$OUT/strace_vm.txt"

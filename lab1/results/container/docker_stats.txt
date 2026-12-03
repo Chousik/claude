@@ -1,2 +1,0 @@
-CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O     BLOCK I/O   PIDS
-301e9d226e64   lab1-bench   93.78%    3.582MiB / 4GiB     0.09%     746B / 0B   0B / 0B     7

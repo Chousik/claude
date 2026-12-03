@@ -7,7 +7,7 @@ set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 OUT="$RESULTS/hard"; mkdir -p "$OUT"
 CPU_QUOTA="${CPU_QUOTA:-20000}"
-HT_BIG="${HT_BIG:-4G}"; HT_SMALL="${HT_SMALL:-400M}"
+HT_DURATION="${HT_DURATION:-5}"   # длительность фазы в опытах с cgroup
 
 # ---------- A) cgroups v2 + eBPF в ВМ ----------
 log "A) cgroups v2 в ВМ $VM_NAME (cpu.max=$CPU_QUOTA/100000)"
@@ -18,7 +18,7 @@ multipass transfer "$LAB_DIR/benchmark.sh" "$VM_NAME:/home/ubuntu/benchmark.sh"
 cat > "$OUT/cgroup_inside_vm.sh" <<EOF
 #!/usr/bin/env bash
 set -u
-export BIG_SIZE=$HT_BIG SMALL_SIZE=$HT_SMALL TIMEFORMAT='$TIMEFMT'
+export DURATION=$HT_DURATION TIMEFORMAT='$TIMEFMT'
 CG=/sys/fs/cgroup/lab1
 echo "## cgroup fs:"; stat -fc %T /sys/fs/cgroup
 rmdir \$CG 2>/dev/null || true
@@ -30,11 +30,11 @@ echo $(( LIMIT_MEM_GB * 1024 * 1024 * 1024 )) > \$CG/memory.max
 echo "## cpu.max: \$(cat \$CG/cpu.max)   memory.max: \$(cat \$CG/memory.max)"
 
 echo; echo "## 1) Без лимита (эталон)"
-time bash /home/ubuntu/benchmark.sh | grep -E 'receiver|WORKLOAD'
+time bash /home/ubuntu/benchmark.sh | grep -E 'receiver|MBPS|WORKLOAD'
 
 echo; echo "## cpu.stat ДО"; cat \$CG/cpu.stat
 echo; echo "## 2) В cgroup lab1 (процесс помещён через cgroup.procs)"
-bash -c "echo \\\$\\\$ > \$CG/cgroup.procs; cat /proc/self/cgroup; time bash /home/ubuntu/benchmark.sh | grep -E 'receiver|WORKLOAD'"
+bash -c "echo \\\$\\\$ > \$CG/cgroup.procs; cat /proc/self/cgroup; time bash /home/ubuntu/benchmark.sh | grep -E 'receiver|MBPS|WORKLOAD'"
 echo; echo "## cpu.stat ПОСЛЕ (nr_throttled / throttled_usec)"; cat \$CG/cpu.stat
 echo "## memory.peak: \$(cat \$CG/memory.peak 2>/dev/null || echo n/a)"
 
