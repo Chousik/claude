@@ -38,7 +38,11 @@ for i in $(seq 1 "$BOOT_RUNS"); do
   multipass stop "$VM_NAME"
   T0=$(now)
   multipass start "$VM_NAME"
-  until VMX true >/dev/null 2>&1; do sleep 0.2; done
+  n=0
+  until VMX true >/dev/null 2>&1; do
+    n=$((n + 1)); [ "$n" -ge 600 ] && { warn "ВМ не ответила за ~2 мин"; break; }
+    sleep 0.2
+  done
   T1=$(now)
   echo "BOOT_SECONDS=$(elapsed "$T0" "$T1")" | tee -a "$OUT/boot_times.txt"
 done
@@ -65,12 +69,28 @@ fi
 
 # 2.3) Thread dump изнутри ВМ + вид ВМ с хоста во время работы нагрузки
 log "VM: прогон с мониторингом (ps -efL внутри, ps на хосте)"
-VMX env BIG_SIZE="$MON_BIG" SMALL_SIZE="$MON_SMALL" \
-  /usr/bin/time -v bash /home/ubuntu/benchmark.sh > "$OUT/monitored_run.txt" 2>&1 &
+# ВАЖНО: multipass (1.16) зависает, если в одну ВМ одновременно идут два `multipass exec`.
+# Поэтому всё «изнутри ВМ» (нагрузка, ожидание iperf3, ps -efL, top, остановка) делается
+# ОДНИМ скриптом за один exec, а хост параллельно снимает только свою сторону (qemu).
+cat > "$OUT/mon_inside_vm.sh" <<'EOF'
+#!/usr/bin/env bash
+set -u
+D=/home/ubuntu/mon; rm -rf "$D"; mkdir -p "$D"
+BIG_SIZE="$1" SMALL_SIZE="$2" /usr/bin/time -v bash /home/ubuntu/benchmark.sh > "$D/monitored_run.txt" 2>&1 &
 BG=$!
-wait_for VMX pgrep -f "iperf3 -[c]"
-VMX ps -efL > "$OUT/process_dump_vm_inside.txt" 2>&1 || true
-VMX top -b -n 1 | head -n 20 > "$OUT/top_vm_inside.txt" 2>&1 || true
+for i in $(seq 1 120); do pgrep -f "iperf3 -[c]" >/dev/null && break; sleep 0.5; done
+sleep 2
+ps -efL > "$D/process_dump_vm_inside.txt"
+top -b -n 1 | head -n 20 > "$D/top_vm_inside.txt"
+sleep 6                                  # окно, в котором хост снимает свою сторону
+pkill -KILL -f "iperf3 -[c]"             # SIGTERM iperf3 перехватывает
+wait "$BG"
+echo "MON_INSIDE_DONE"
+EOF
+multipass transfer "$OUT/mon_inside_vm.sh" "$VM_NAME:/home/ubuntu/mon_inside_vm.sh"
+VMX bash /home/ubuntu/mon_inside_vm.sh "$MON_BIG" "$MON_SMALL" > "$OUT/mon_inside_vm.log" 2>&1 &
+BG=$!
+sleep 6   # нагрузка в ВМ стартует за ~2-3 с, снимки хоста попадают в окно
 {
   echo "# Хост (macOS): процессы гипервизора multipass"
   ps -axo pid,ppid,%cpu,%mem,rss,comm | grep -Ei 'PID|qemu|hyperkit|virtualbox|multipassd' | grep -v grep || true
@@ -82,8 +102,10 @@ VMX top -b -n 1 | head -n 20 > "$OUT/top_vm_inside.txt" 2>&1 || true
     ps -M -p "$qpid" || true
   fi
 } > "$OUT/host_view_of_vm.txt" 2>&1
-VMX pkill -KILL -f "iperf3 -[c]" || true   # снимки сделаны — прерываем (SIGTERM iperf3 перехватывает)
 wait "$BG" || true
+for f in monitored_run process_dump_vm_inside top_vm_inside; do
+  VMX cat "/home/ubuntu/mon/$f.txt" > "$OUT/$f.txt" 2>&1 || true
+done
 grep -cE '' "$OUT/process_dump_vm_inside.txt" | xargs echo "строк в process_dump_vm_inside.txt:"
 grep -E 'iperf3|benchmark' "$OUT/process_dump_vm_inside.txt" | head || true
 head -n 8 "$OUT/host_view_of_vm.txt"
