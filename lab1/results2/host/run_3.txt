@@ -1,0 +1,16 @@
+=== Start Workload ===
+host=MacBook-Pro-Zahar.local kernel=Darwin 24.6.0 cpus=11 mode=time 15s per phase
+--- Phase 1: bulk TCP (time 15s per phase) ---
+[bulk] [  4]   0.00-15.01  sec   209 GBytes  119553 Mbits/sec    0            sender
+[bulk] [  4]   0.00-15.01  sec   209 GBytes  119552 Mbits/sec                  receiver
+PHASE1_MBPS=119552
+--- Phase 2: small messages by 1K (time 15s per phase) ---
+[small] [  4]   0.00-15.00  sec  17.6 GBytes  10063 Mbits/sec    0            sender
+[small] [  4]   0.00-15.00  sec  17.6 GBytes  10062 Mbits/sec                  receiver
+PHASE2_MBPS=10062
+PHASE1_SECONDS=15.021
+PHASE2_SECONDS=15.019
+WORKLOAD_SECONDS=30.039
+DURATION_SECONDS=15
+=== End Workload ===
+TIME real=31.064 user=4.480 sys=49.747

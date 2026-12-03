@@ -1,0 +1,22 @@
+# Хост (macOS): процессы гипервизора multipass
+  PID  PPID  %CPU %MEM    RSS COMM
+  297     1   0.0  0.1  24400 /Library/Application Support/com.canonical.multipass/bin/multipassd
+92116   297  97.5  0.8 148544 /Library/Application Support/com.canonical.multipass/bin/qemu-system-aarch64
+
+# Хост: поиск iperf3/benchmark (процессы ВМ НЕ видны, кроме локальных на хосте)
+(не найдено)
+
+# Потоки процесса гипервизора PID=92116 (ps -M)
+USER   PID   TT   %CPU STAT PRI     STIME     UTIME COMMAND
+root 92116   ??    0.0 S    20T   0:00.34   0:00.16 /Library/Application Support/com.canonical.multipass/bin/qemu-system-aarch64 -machine virt,gic-version=3 -accel hvf -drive file=/Library/Application Support/com.canonical.multipass/bin/../Resources/qemu/edk2-aarch64-code.fd,if=pflash,format=raw,readonly=on -cpu host -nic vmnet-shared,start-address=192.168.252.1,end-address=192.168.252.254,subnet-mask=255.255.255.0,model=virtio-net-pci,mac=52:54:00:1f:93:c1 -device virtio-scsi-pci,id=scsi0 -drive file=/var/root/Library/Application Support/multipassd/qemu/vault/instances/lab1-vm/ubuntu-24.04-server-cloudimg-arm64.img,if=none,format=qcow2,discard=unmap,id=hda -device scsi-hd,drive=hda,bus=scsi0.0 -smp 1 -m 4096M -qmp stdio -chardev null,id=char0 -serial chardev:char0 -nographic -cdrom /var/root/Library/Application Support/multipassd/qemu/vault/instances/lab1-vm/cloud-init-config.iso -uuid d9a73452-bfa1-3cb7-858d-49f65a383e2e
+     92116         0.0 S    20T   0:00.02   0:00.03 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116         0.0 S    20T   0:00.01   0:00.00 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116        97.5 R    20T   0:04.60   2:36.58 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116         0.0 S    20T   0:00.00   0:00.00 
+     92116         0.0 S    20T   0:00.00   0:00.00 

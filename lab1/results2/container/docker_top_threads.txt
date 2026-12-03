@@ -1,0 +1,8 @@
+UID                 PID                 PPID                LWP                 C                   NLWP                STIME               TTY                 TIME                CMD
+root                713294              713275              713294              0                   1                   16:04               ?                   00:00:00            /usr/bin/time -v bash /app/benchmark.sh
+root                713317              713294              713317              0                   1                   16:04               ?                   00:00:00            bash /app/benchmark.sh
+root                713322              713317              713322              34                  2                   16:04               ?                   00:00:01            iperf3 -s -p 5201
+root                713322              713317              713409              49                  2                   16:04               ?                   00:00:01            iperf3 -s -p 5201
+root                713407              713317              713407              0                   1                   16:04               ?                   00:00:00            bash /app/benchmark.sh
+root                713408              713407              713408              49                  2                   16:04               ?                   00:00:01            iperf3 -c 127.0.0.1 -p 5201 -f m -t 30
+root                713408              713407              713410              49                  2                   16:04               ?                   00:00:01            iperf3 -c 127.0.0.1 -p 5201 -f m -t 30

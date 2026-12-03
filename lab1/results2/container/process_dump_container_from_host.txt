@@ -1,0 +1,10 @@
+# docker inspect .State.Pid = 713294  (PID в ядре Linux, где реально работает контейнер)
+# ps -efL | grep benchmark|iperf3 из PID-namespace хоста Linux (docker run --pid=host)
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+root      713294  713275  713294  0    1 16:04 ?        00:00:00 /usr/bin/time -v bash /app/benchmark.sh
+root      713317  713294  713317  0    1 16:04 ?        00:00:00 bash /app/benchmark.sh
+root      713322  713317  713322  0    2 16:04 ?        00:00:00 iperf3 -s -p 5201
+root      713322  713317  713409 50    2 16:04 ?        00:00:01 iperf3 -s -p 5201
+root      713407  713317  713407  0    1 16:04 ?        00:00:00 bash /app/benchmark.sh
+root      713408  713407  713408  0    2 16:04 ?        00:00:00 iperf3 -c 127.0.0.1 -p 5201 -f m -t 30
+root      713408  713407  713410 50    2 16:04 ?        00:00:01 iperf3 -c 127.0.0.1 -p 5201 -f m -t 30

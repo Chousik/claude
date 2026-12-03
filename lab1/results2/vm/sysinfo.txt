@@ -1,0 +1,39 @@
+Name:           lab1-vm
+State:          Running
+Snapshots:      0
+IPv4:           192.168.252.4
+Release:        Ubuntu 24.04.5 LTS
+Image hash:     50e24e1fb79e (Ubuntu 24.04 LTS)
+CPU(s):         1
+Load:           0.43 0.12 0.04
+Disk usage:     2.4GiB out of 9.6GiB
+Memory usage:   306.5MiB out of 3.8GiB
+Mounts:         --
+Linux lab1-vm 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:39:52 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+
+1
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       306Mi       3.4Gi       1.1Mi       218Mi       3.5Gi
+Swap:             0B          0B          0B
+
+Architecture:                            aarch64
+CPU op-mode(s):                          64-bit
+Byte Order:                              Little Endian
+CPU(s):                                  1
+On-line CPU(s) list:                     0
+Vendor ID:                               Apple
+Model name:                              -
+Model:                                   0
+Thread(s) per core:                      1
+Core(s) per socket:                      1
+Socket(s):                               1
+Stepping:                                0x0
+BogoMIPS:                                48.00
+Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 asimddp sha512 asimdfhm dit uscat ilrcpc flagm sb paca pacg dcpodp flagm2 frint bf16 afp
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+iperf 3.16 (cJSON 1.7.15)

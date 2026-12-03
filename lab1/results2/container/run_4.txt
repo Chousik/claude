@@ -1,0 +1,19 @@
+=== Start Workload ===
+host=ce3800f4074a kernel=Linux 6.10.11-linuxkit cpus=11 mode=time 15s per phase
+--- Phase 1: bulk TCP (time 15s per phase) ---
+[bulk] [  5]   0.00-15.00  sec   177 GBytes  101323 Mbits/sec    0             sender
+[bulk] [  5]   0.00-15.00  sec   177 GBytes  101323 Mbits/sec                  receiver
+PHASE1_MBPS=101323
+--- Phase 2: small messages by 1K (time 15s per phase) ---
+[small] [  5]   0.00-15.00  sec  20.1 GBytes  11529 Mbits/sec    0             sender
+[small] [  5]   0.00-15.00  sec  20.1 GBytes  11525 Mbits/sec                  receiver
+PHASE2_MBPS=11525
+PHASE1_SECONDS=15.007
+PHASE2_SECONDS=15.008
+WORKLOAD_SECONDS=30.014
+DURATION_SECONDS=15
+=== End Workload ===
+TIME real=31.025 user=3.442 sys=26.440
+DOCKER_RUN_TOTAL_SECONDS=31.263
+HV_CPU_SECONDS=101.240
+HOST_WALL_SECONDS=31.263
