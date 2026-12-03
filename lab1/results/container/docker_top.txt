@@ -1,0 +1,6 @@
+UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD
+root                661034              661016              0                   15:12               ?                   00:00:00            /usr/bin/time -v bash /app/benchmark.sh
+root                661056              661034              0                   15:12               ?                   00:00:00            bash /app/benchmark.sh
+root                661063              661056              34                  15:12               ?                   00:00:01            iperf3 -s -p 5201
+root                661123              661056              0                   15:12               ?                   00:00:00            bash /app/benchmark.sh
+root                661124              661123              50                  15:12               ?                   00:00:01            iperf3 -c 127.0.0.1 -p 5201 -f m -t 30

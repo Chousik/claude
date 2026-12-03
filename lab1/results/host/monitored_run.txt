@@ -1,0 +1,23 @@
+=== Start Workload ===
+host=MacBook-Pro-Zahar.local kernel=Darwin 24.6.0 cpus=11 mode=time 30s per phase
+--- Phase 1: bulk TCP (time 30s per phase) ---
+iperf3 failed in bulk:
+
+        4.96 real         0.14 user         6.89 sys
+             2834432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3507  page reclaims
+                  38  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+              381959  messages sent
+              535624  messages received
+                   6  signals received
+               50980  voluntary context switches
+               74273  involuntary context switches
+            21983337  instructions retired
+            13802469  cycles elapsed
+             1884992  peak memory footprint

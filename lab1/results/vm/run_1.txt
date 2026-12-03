@@ -1,0 +1,15 @@
+=== Start Workload ===
+host=lab1-vm kernel=Linux 6.8.0-147-generic cpus=1 mode=time 10s per phase
+--- Phase 1: bulk TCP (time 10s per phase) ---
+[bulk] [  5]   0.00-10.00  sec  92.6 GBytes  79499 Mbits/sec    0             sender
+[bulk] [  5]   0.00-10.00  sec  92.6 GBytes  79498 Mbits/sec                  receiver
+PHASE1_MBPS=79498
+--- Phase 2: small messages by 1K (time 10s per phase) ---
+[small] [  5]   0.00-10.00  sec  10.4 GBytes  8930 Mbits/sec    0             sender
+[small] [  5]   0.00-10.00  sec  10.4 GBytes  8927 Mbits/sec                  receiver
+PHASE2_MBPS=8927
+PHASE1_SECONDS=10.015
+PHASE2_SECONDS=10.021
+WORKLOAD_SECONDS=20.036
+=== End Workload ===
+TIME real=21.119 user=1.778 sys=18.493

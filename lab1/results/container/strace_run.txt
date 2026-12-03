@@ -1,0 +1,14 @@
+=== Start Workload ===
+host=a33aece0cf46 kernel=Linux 6.10.11-linuxkit cpus=11 mode=time 3s per phase
+--- Phase 1: bulk TCP (time 3s per phase) ---
+[bulk] [  5]   0.00-3.00   sec  2.73 GBytes  7815 Mbits/sec    0             sender
+[bulk] [  5]   0.00-3.00   sec  2.72 GBytes  7793 Mbits/sec                  receiver
+PHASE1_MBPS=7793
+--- Phase 2: small messages by 1K (time 3s per phase) ---
+[small] [  5]   0.00-3.00   sec  25.4 MBytes  70.9 Mbits/sec    0             sender
+[small] [  5]   0.00-3.00   sec  23.6 MBytes  65.8 Mbits/sec                  receiver
+PHASE2_MBPS=65.8
+PHASE1_SECONDS=3.056
+PHASE2_SECONDS=3.048
+WORKLOAD_SECONDS=6.103
+=== End Workload ===
