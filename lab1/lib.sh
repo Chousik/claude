@@ -7,7 +7,7 @@
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-RESULTS="$LAB_DIR/results"
+RESULTS="${RESULTS:-$LAB_DIR/results2}"
 
 # --- Лимиты варианта (нечётный ISU) ---
 LIMIT_CPUS=1
@@ -22,13 +22,13 @@ VM_DISK="${VM_DISK:-10G}"
 IMAGE="${IMAGE:-lab1-net:latest}"
 
 # --- Параметры эксперимента ---
-RUNS="${RUNS:-3}"                 # число повторов для замера времени
+RUNS="${RUNS:-5}"                 # число повторов (+1 прогревочный, не учитывается)
 BOOT_RUNS="${BOOT_RUNS:-3}"       # число замеров cold boot ВМ
 CT_START_RUNS="${CT_START_RUNS:-5}" # число замеров старта контейнера
 
 # Длительность каждой фазы нагрузки, c (benchmark.sh работает в режиме iperf3 -t).
 # DURATION=0 — режим фиксированного объёма BIG_SIZE/SMALL_SIZE (неточен, см. benchmark.sh)
-export DURATION="${DURATION:-10}"
+export DURATION="${DURATION:-15}"
 export BIG_SIZE="${BIG_SIZE:-20G}"
 export SMALL_SIZE="${SMALL_SIZE:-2G}"
 # Короткие фазы для прогонов под strace (трассировка замедляет каждый syscall,
@@ -56,3 +56,23 @@ wait_for() {
   done
   sleep 2
 }
+
+# --- Замер CPU-времени процессов с хоста (для overhead CPU) ---
+# cpu_secs "pid1,pid2" → суммарное CPU-время (user+sys) процессов в секундах.
+# Формат ps -o time= в macOS: [ч:]мин:сек.доли
+cpu_secs() {
+  [ -n "${1:-}" ] || { echo 0; return; }
+  ps -o time= -p "$1" 2>/dev/null | awk '{ n = split($1, a, ":"); s = 0
+    for (i = 1; i <= n; i++) s = s * 60 + a[i]; t += s } END { printf "%.2f", t + 0 }'
+}
+# Процесс гипервизора нашей ВМ (qemu, запущенный multipass для lab1-vm)
+vm_hv_pids()     { pgrep -d, -f "qemu-system.*instances/${VM_NAME}/" 2>/dev/null || true; }
+# Процесс(ы) Linux-ВМ, внутри которой Docker Desktop / Colima запускает контейнеры
+docker_vm_pids() { pgrep -d, -f 'com.docker.krun|com.docker.virtualization|com.docker.hyperkit|com.apple.Virtualization.VirtualMachine|vfkit|limactl' 2>/dev/null || true; }
+# idle_rate "pids" SEC → CPU-секунд в секунду у процессов в простое (фоновая активность)
+idle_rate() {
+  c0=$(cpu_secs "$1"); sleep "$2"; c1=$(cpu_secs "$1")
+  awk -v a="$c0" -v b="$c1" -v s="$2" 'BEGIN { printf "%.3f", (b - a) / s }'
+}
+# Прогревочный прогон перед замерами (кэши, частоты CPU, ARP/route и т.п.)
+WARMUP_DURATION="${WARMUP_DURATION:-3}"

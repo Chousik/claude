@@ -59,11 +59,22 @@ multipass transfer "$LAB_DIR/benchmark.sh" "$VM_NAME:/home/ubuntu/benchmark.sh"
 
 if [ "${MON_ONLY:-0}" != "1" ]; then
 # 2.2) time ./benchmark.sh × RUNS
+# CPU гипервизора меряется С ХОСТА: CPU-время процесса qemu за прогон (в него входит и
+# работа гостевого ядра, и накладные расходы виртуализации) минус фон ВМ в простое.
+QP=$(vm_hv_pids)
+[ -n "$QP" ] || warn "не найден процесс qemu для $VM_NAME — overhead CPU посчитать не получится"
+log "VM: фон qemu в простое (10 c)"
+echo "HV_IDLE_CPU_RATE=$(idle_rate "$QP" 10)" | tee "$OUT/hv_idle.txt"
+log "VM: прогревочный прогон (не учитывается)"
+VMX env DURATION="$WARMUP_DURATION" bash /home/ubuntu/benchmark.sh > "$OUT/warmup.txt" 2>&1 || true
 for i in $(seq 1 "$RUNS"); do
   log "VM: прогон $i/$RUNS"
+  c0=$(cpu_secs "$QP"); T0=$(now)
   VMX env DURATION="$DURATION" TIMEFORMAT="$TIMEFMT" \
     bash -c 'time bash /home/ubuntu/benchmark.sh' > "$OUT/run_$i.txt" 2>&1
-  grep -E 'receiver|MBPS|WORKLOAD|TIME' "$OUT/run_$i.txt"
+  T1=$(now); c1=$(cpu_secs "$QP")
+  { echo "HV_CPU_SECONDS=$(elapsed "$c0" "$c1")"; echo "HOST_WALL_SECONDS=$(elapsed "$T0" "$T1")"; } >> "$OUT/run_$i.txt"
+  grep -E 'MBPS|TIME|HV_CPU' "$OUT/run_$i.txt"
 done
 fi
 
@@ -82,6 +93,7 @@ for i in $(seq 1 120); do pgrep -f "iperf3 -[c]" >/dev/null && break; sleep 0.5;
 sleep 2
 ps -efL > "$D/process_dump_vm_inside.txt"
 top -b -n 1 | head -n 20 > "$D/top_vm_inside.txt"
+grep -E 'MemTotal|MemAvailable' /proc/meminfo > "$D/meminfo.txt"
 sleep 6                                  # окно, в котором хост снимает свою сторону
 pkill -KILL -f "iperf3 -[c]"             # SIGTERM iperf3 перехватывает
 wait "$BG"
@@ -103,7 +115,7 @@ sleep 6   # нагрузка в ВМ стартует за ~2-3 с, снимки
   fi
 } > "$OUT/host_view_of_vm.txt" 2>&1
 wait "$BG" || true
-for f in monitored_run process_dump_vm_inside top_vm_inside; do
+for f in monitored_run process_dump_vm_inside top_vm_inside meminfo; do
   VMX cat "/home/ubuntu/mon/$f.txt" > "$OUT/$f.txt" 2>&1 || true
 done
 grep -cE '' "$OUT/process_dump_vm_inside.txt" | xargs echo "строк в process_dump_vm_inside.txt:"

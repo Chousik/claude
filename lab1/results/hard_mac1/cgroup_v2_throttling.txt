@@ -1,0 +1,60 @@
+## cgroup fs:
+cgroup2fs
+## cpu.max: 20000 100000   memory.max: 4294967296
+
+## 1) Без лимита (эталон)
+[bulk] [  5]   0.00-5.00   sec  51.1 GBytes  87853 Mbits/sec                  receiver
+PHASE1_MBPS=87853
+[small] [  5]   0.00-5.00   sec  5.80 GBytes  9955 Mbits/sec                  receiver
+PHASE2_MBPS=9955
+WORKLOAD_SECONDS=10.017
+TIME real=11.072 user=0.808 sys=9.216
+
+## cpu.stat ДО
+usage_usec 0
+user_usec 0
+system_usec 0
+core_sched.force_idle_usec 0
+nr_periods 2
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+
+## 2) В cgroup lab1 (процесс помещён через cgroup.procs)
+0::/lab1
+[bulk] [  5]   0.00-5.04   sec  1.75 GBytes  2987 Mbits/sec                  receiver
+PHASE1_MBPS=2987
+[small] [  5]   0.00-5.10   sec   333 MBytes   548 Mbits/sec                  receiver
+PHASE2_MBPS=548
+WORKLOAD_SECONDS=10.175
+TIME real=11.247 user=0.185 sys=1.871
+
+## cpu.stat ПОСЛЕ (nr_throttled / throttled_usec)
+usage_usec 2057322
+user_usec 175515
+system_usec 1881806
+core_sched.force_idle_usec 0
+nr_periods 106
+nr_throttled 101
+throttled_usec 8115320
+nr_bursts 0
+burst_usec 0
+## memory.peak: 13578240
+
+## 3) eBPF: счётчик syscalls процессов iperf3 (bpftrace)
+@[tracepoint:syscalls:sys_enter_brk]: 9
+@[tracepoint:syscalls:sys_enter_getsockname]: 10
+@[tracepoint:syscalls:sys_enter_setsockopt]: 10
+@[tracepoint:syscalls:sys_enter_newfstat]: 30
+@[tracepoint:syscalls:sys_enter_openat]: 31
+@[tracepoint:syscalls:sys_enter_rt_sigaction]: 32
+@[tracepoint:syscalls:sys_enter_rt_sigprocmask]: 33
+@[tracepoint:syscalls:sys_enter_getsockopt]: 36
+@[tracepoint:syscalls:sys_enter_munmap]: 38
+@[tracepoint:syscalls:sys_enter_mprotect]: 39
+@[tracepoint:syscalls:sys_enter_close]: 40
+@[tracepoint:syscalls:sys_enter_mmap]: 73
+@[tracepoint:syscalls:sys_enter_write]: 5172128
+@[tracepoint:syscalls:sys_enter_read]: 5268073
+@[tracepoint:syscalls:sys_enter_pselect6]: 5268079

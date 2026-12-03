@@ -1,0 +1,63 @@
+# PID контейнера в ядре хоста Linux: 79959
+
+# nsenter -t 79959 -p -n -m -u -- hostname; ps -ef; ip -br addr
+lab1-container
+
+UID        PID  PPID  C STIME TTY          TIME CMD
+root         1     0  0 15:16 ?        00:00:00 iperf3 -s
+root         7     0  0 15:16 ?        00:00:00 sh -c hostname; echo; ps -ef; echo; ip -br addr; echo; ss -ltnp
+root         9     7  0 15:16 ?        00:00:00 ps -ef
+
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+tunl0@NONE       DOWN           
+gre0@NONE        DOWN           
+gretap0@NONE     DOWN           
+erspan0@NONE     DOWN           
+ip_vti0@NONE     DOWN           
+ip6_vti0@NONE    DOWN           
+sit0@NONE        DOWN           
+ip6tnl0@NONE     DOWN           
+ip6gre0@NONE     DOWN           
+eth0@if127       UP             172.17.0.2/16 
+
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      4096               *:5201            *:*    users:(("iperf3",pid=1,fd=3))
+
+# Для сравнения — сеть хоста Linux (без входа в netns)
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+bond0            DOWN           
+dummy0           DOWN           
+eth0             UP             192.168.65.3/24 fdc4:f303:9324::3/64 fe80::488e:bdff:fe99:b6d5/64 
+teql0            DOWN           
+tunl0@NONE       DOWN           
+gre0@NONE        DOWN           
+gretap0@NONE     DOWN           
+erspan0@NONE     DOWN           
+ip_vti0@NONE     DOWN           
+ip6_vti0@NONE    DOWN           
+sit0@NONE        DOWN           
+ip6tnl0@NONE     DOWN           
+ip6gre0@NONE     DOWN           
+services1@if11   UP             192.168.65.6/32 fdc4:f303:9324::6/128 fe80::a40f:e0ff:fe4b:4457/64 
+br-1b69c32dd240  UP             172.21.0.1/16 fe80::42:ff:fe50:4076/64 
+br-5349e3a1c86f  DOWN           172.22.0.1/16 
+br-6127ea565e4f  DOWN           172.18.0.1/16 
+br-8b0f0d4f7c02  UP             172.20.0.1/16 fe80::42:5cff:fe1a:e745/64 
+br-b16f2afb942b  DOWN           172.19.0.1/16 
+docker0          UP             172.17.0.1/16 fe80::42:1dff:fe57:772b/64 
+vethec647aa@if26 UP             fe80::7c17:a4ff:fe5b:9214/64 
+vetha19f2bf@if122 UP             fe80::e6:c3ff:fed0:ed70/64 
+veth3ee6175@if126 UP             fe80::748f:beff:fed2:acbf/64 
+
+# ls -l /proc/79959/ns (namespaces процесса)
+total 0
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 cgroup -> cgroup:[4026534489]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 ipc -> ipc:[4026534360]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 mnt -> mnt:[4026534358]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 net -> net:[4026534362]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 pid -> pid:[4026534361]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 pid_for_children -> pid:[4026534361]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 time -> time:[4026531834]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 time_for_children -> time:[4026531834]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 user -> user:[4026531837]
+lrwxrwxrwx 1 root root 0 Dec  3 15:16 uts -> uts:[4026534359]

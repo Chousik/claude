@@ -8,5 +8,5 @@ cd "$(dirname "$0")"
 ./03_container.sh
 [ "${HARD:-0}" = "1" ] && ./04_hardtrack.sh
 ./05_summary.sh
-tar -czf results.tar.gz results
-echo "Архив с результатами: $(pwd)/results.tar.gz"
+tar -czf results2.tar.gz results2
+echo "Архив с результатами: $(pwd)/results2.tar.gz"

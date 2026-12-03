@@ -23,6 +23,8 @@ elif ! docker info >/dev/null 2>&1; then
   warn "docker установлен, но демон не запущен (запустите Docker Desktop или 'colima start')"
 else
   docker info --format 'Docker VM: CPUs={{.NCPU}} Mem={{.MemTotal}} OS={{.OperatingSystem}}'
+  n=$(docker ps -q | wc -l | tr -d ' ')
+  [ "$n" -gt 0 ] && warn "Запущено контейнеров: $n. Остановите их (docker ps; docker stop ...) — они грузят ВМ Docker и искажают замеры"
   mem=$(docker info --format '{{.MemTotal}}')
   if [ "$mem" -lt $(( (LIMIT_MEM_GB + 1) * 1024 * 1024 * 1024 )) ]; then
     warn "Docker VM имеет меньше $((LIMIT_MEM_GB+1)) GB RAM — лимит --memory=${LIMIT_MEM_GB}g

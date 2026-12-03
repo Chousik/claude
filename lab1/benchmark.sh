@@ -63,4 +63,5 @@ T2=$(ts)
 
 awk -v a="$T0" -v b="$T1" -v c="$T2" 'BEGIN {
   printf "PHASE1_SECONDS=%.3f\nPHASE2_SECONDS=%.3f\nWORKLOAD_SECONDS=%.3f\n", b-a, c-b, c-a }'
+echo "DURATION_SECONDS=$DURATION"
 echo "=== End Workload ==="

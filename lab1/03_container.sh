@@ -6,7 +6,11 @@ OUT="$RESULTS/container"; mkdir -p "$OUT"
 command -v docker >/dev/null || die "docker не найден (./00_prereq.sh)"
 docker info >/dev/null 2>&1 || die "Docker daemon не запущен"
 
-LIMITS="--cpus=${LIMIT_CPUS}.0 --memory=${LIMIT_MEM_GB}g"
+# --cpus — квота CFS (суммарное время CPU), --cpuset-cpus — привязка к конкретным ядрам.
+# Без cpuset контейнер в Docker VM с N ядрами выполняет клиент и сервер iperf3 параллельно на
+# разных ядрах, а ВМ multipass — на одном vCPU. С cpuset обе среды получают ровно 1 ядро.
+CPUSET="${CPUSET:-0}"
+LIMITS="--cpus=${LIMIT_CPUS}.0 --cpuset-cpus=$CPUSET --memory=${LIMIT_MEM_GB}g"
 MOUNT="-v $LAB_DIR:/app:ro"
 ENVS="-e DURATION=$DURATION"
 CNAME=lab1-bench
@@ -35,14 +39,24 @@ fi
 
 if [ "${MON_ONLY:-0}" != "1" ]; then
 # 3.1) time ./benchmark.sh × RUNS
+# CPU меряется С ХОСТА: CPU-время ВМ Docker Desktop за прогон минус её фон в простое.
+DP=$(docker_vm_pids)
+[ -n "$DP" ] || warn "не найден процесс ВМ Docker — overhead CPU посчитать не получится"
+log "Container: фон ВМ Docker в простое (10 c)"
+echo "HV_IDLE_CPU_RATE=$(idle_rate "$DP" 10)" | tee "$OUT/hv_idle.txt"
+log "Container: прогревочный прогон (не учитывается)"
+docker run --rm $LIMITS $MOUNT -e DURATION="$WARMUP_DURATION" "$IMAGE" bash /app/benchmark.sh > "$OUT/warmup.txt" 2>&1 || true
 for i in $(seq 1 "$RUNS"); do
   log "Container: прогон $i/$RUNS"
+  c0=$(cpu_secs "$DP")
   T0=$(now)
   docker run --rm $LIMITS $MOUNT $ENVS -e TIMEFORMAT="$TIMEFMT" "$IMAGE" \
     bash -c 'time bash /app/benchmark.sh' > "$OUT/run_$i.txt" 2>&1
   T1=$(now)
+  c1=$(cpu_secs "$DP")
   echo "DOCKER_RUN_TOTAL_SECONDS=$(elapsed "$T0" "$T1")" >> "$OUT/run_$i.txt"
-  grep -E 'receiver|MBPS|WORKLOAD|TIME|TOTAL' "$OUT/run_$i.txt"
+  { echo "HV_CPU_SECONDS=$(elapsed "$c0" "$c1")"; echo "HOST_WALL_SECONDS=$(elapsed "$T0" "$T1")"; } >> "$OUT/run_$i.txt"
+  grep -E 'MBPS|TIME|HV_CPU' "$OUT/run_$i.txt"
 done
 fi
 
