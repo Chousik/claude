@@ -1,0 +1,19 @@
+setup-mac-ssh.sh
+  s_d3f5c25d190f4f::t_45956fe62b3612 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "da0496b148a1ac31cbf81087c2f0e5be96a463d3",
+  "prompts": {},
+  "sessions": {
+    "s_d3f5c25d190f4f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2290b-4f31-7661-b795-176591130112",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
