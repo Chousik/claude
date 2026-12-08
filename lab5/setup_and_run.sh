@@ -120,8 +120,14 @@ kubectl get pods -A 2>&1 | tee -a "$SETUP_LOG"
 log "Эксперимент: python3 load_generator.py $*"
 CLI_ARG=""
 command -v oc >/dev/null && CLI_ARG="--cli oc"
+# Фоновые ВМ (Docker Desktop, k3d) отнимают у macOS производительные ядра: vCPU узла уезжают на E-cores
+if pgrep -f 'com.docker.krun|com.docker.virtualization|com.docker.hyperkit' >/dev/null 2>&1; then
+  warn "запущен Docker Desktop: для чистого замера лучше закрыть его (и k3d) на время эксперимента"
+fi
+pmset -g batt 2>/dev/null | grep -q "AC Power" || warn "ноутбук не на зарядке: macOS чаще переводит vCPU на E-cores"
 rc=0
-python3 "$LAB/load_generator.py" $CLI_ARG "$@" || rc=$?
+# caffeinate: не даём macOS усыплять/замораживать процессы ВМ во время замера
+caffeinate -i -s python3 "$LAB/load_generator.py" $CLI_ARG "$@" || rc=$?
 cp "$SETUP_LOG" "$LAB/results/setup.log" 2>/dev/null || true
 tar -czf "$LAB/results.tar.gz" -C "$LAB" results 2>/dev/null || true
 

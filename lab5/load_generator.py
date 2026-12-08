@@ -242,7 +242,9 @@ def stress_pod(name, image, workers, seconds, req_m, python_fallback=False):
                      "command": ["python3", "-c", code]}
     else:
         container = {"name": "stress", "image": image,
-                     "args": ["--cpu", str(workers), "--timeout", "%ds" % seconds, "--metrics-brief"]}
+                     "args": ["--cpu", str(workers), "--timeout", "%ds" % seconds, "--metrics-brief",
+                              "--temp-path", "/tmp"],
+                     "volumeMounts": [{"name": "tmp", "mountPath": "/tmp"}]}
     res = {"requests": {"memory": "64Mi"}}
     if req_m > 0:
         res["requests"]["cpu"] = "%dm" % req_m
@@ -251,7 +253,8 @@ def stress_pod(name, image, workers, seconds, req_m, python_fallback=False):
     return {
         "apiVersion": "v1", "kind": "Pod",
         "metadata": {"name": name, "namespace": NS_STRESS, "labels": {"app": "lab5-stress"}},
-        "spec": {"restartPolicy": "Never", "containers": [container]},
+        "spec": {"restartPolicy": "Never", "containers": [container],
+                 "volumes": [{"name": "tmp", "emptyDir": {}}]},
     }
 
 
@@ -293,12 +296,15 @@ def window_stats(rows, t0, t1):
     # самая длинная пауза между отчётами пода (под не получал CPU)
     pts = [t0] + [r["t"] for r in inside] + [t1]
     max_gap = max(pts[i + 1] - pts[i] for i in range(len(pts) - 1))
-    # стабильность: разброс посекундной скорости
-    inst = []
+    # посекундные ряды: скорость (оп/с) и доля ядра (по cgroup usage_usec)
+    inst, cores, stall = [], [], 0.0
     for i in range(1, len(inside)):
         dt = inside[i]["t"] - inside[i - 1]["t"]
         if dt > 0:
             inst.append((inside[i]["ops"] - inside[i - 1]["ops"]) / dt)
+            cores.append((inside[i].get("usage_usec", 0) - inside[i - 1].get("usage_usec", 0)) / 1e6 / dt)
+        if dt > 1.5:
+            stall += dt - 1.0
     ops = max(0.0, b["ops"] - a["ops"])
     rate = ops / win if win > 0 else 0.0
     periods = b.get("nr_periods", 0) - a.get("nr_periods", 0)
@@ -308,13 +314,21 @@ def window_stats(rows, t0, t1):
         "samples": len(inside),
         "ops": int(ops),
         "ops_per_sec": round(rate, 2),
-        "avg_task_duration_sec": round(TASK_OPS / rate, 2) if rate > 0 else None,
+        "avg_task_duration_sec": round(TASK_OPS / statistics.median(inst), 2) if inst and statistics.median(inst) > 0
+        else (round(TASK_OPS / rate, 2) if rate > 0 else None),
         "cpu_cores": round((b.get("usage_usec", 0) - a.get("usage_usec", 0)) / 1e6 / win, 3) if win > 0 else 0,
         "nr_periods": int(periods),
         "nr_throttled": int(thr),
         "throttled_ratio_pct": round(100.0 * thr / periods, 1) if periods > 0 else 0.0,
         "throttled_sec": round((b.get("throttled_usec", 0) - a.get("throttled_usec", 0)) / 1e6, 2),
         "max_stall_sec": round(max_gap, 1),
+        "stall_total_sec": round(stall, 1),
+        # медианы по секундам устойчивы к паузам ВМ (macOS иногда замораживает vCPU на несколько секунд)
+        "cpu_cores_median": round(statistics.median(cores), 3) if cores else 0.0,
+        "ops_per_sec_median": round(statistics.median(inst), 1) if inst else 0.0,
+        # оп. на 1 CPU-секунду: скорость ядра, на котором macOS исполняет vCPU (P-core ~2200, E-core ~600)
+        "ops_per_cpu_sec": round(ops / ((b.get("usage_usec", 0) - a.get("usage_usec", 0)) / 1e6), 0)
+        if b.get("usage_usec", 0) > a.get("usage_usec", 0) else None,
         "rate_cv_pct": round(100 * statistics.pstdev(inst) / statistics.mean(inst), 1)
         if len(inst) > 2 and statistics.mean(inst) > 0 else None,
     }
@@ -575,8 +589,8 @@ class Experiment:
                 per[ph] = window_stats(rows, h0 + offset, h1 + offset)
             b, s = per.get("baseline"), per.get("stress")
             degr = None
-            if b and s and b["ops_per_sec"] > 0:
-                degr = round(100 * (1 - s["ops_per_sec"] / b["ops_per_sec"]), 1)
+            if b and s and b["cpu_cores_median"] > 0:
+                degr = round(100 * (1 - s["cpu_cores_median"] / b["cpu_cores_median"]), 1)
             thr_total = sum((per[x] or {}).get("nr_throttled", 0) for x in per)
             res_cfg = resources_config(((p.get("spec") or {}).get("containers") or [{}])[0].get("resources", {}))
             results.append({
@@ -600,10 +614,11 @@ class Experiment:
                 m = per.get(ph)
                 if not m:
                     continue
-                log.info("THROTTLING: pod=%s phase=%s ops/s=%.1f cpu=%.3f cores nr_throttled=%d/%d (%.1f%%) "
-                         "throttled=%.1fs max_stall=%.1fs", name, ph, m["ops_per_sec"], m["cpu_cores"],
-                         m["nr_throttled"], m["nr_periods"], m["throttled_ratio_pct"], m["throttled_sec"],
-                         m["max_stall_sec"])
+                log.info("THROTTLING: pod=%s phase=%s cpu=%.3f cores (median %.3f) ops/s=%.1f (median %.1f) "
+                         "nr_throttled=%d/%d (%.1f%%) throttled=%.1fs ops_per_cpu_sec=%s vm_stall=%.1fs",
+                         name, ph, m["cpu_cores"], m["cpu_cores_median"], m["ops_per_sec"],
+                         m["ops_per_sec_median"], m["nr_throttled"], m["nr_periods"], m["throttled_ratio_pct"],
+                         m["throttled_sec"], m["ops_per_cpu_sec"], m["stall_total_sec"])
                 table.append((SHORT[name], ph, m))
             log.info("RESULT: pod=%s qos=%s final_state=%s degradation=%s%% oom_killed=%s restarts=%d",
                      name, expected, state, degr, oom, restarts)
@@ -617,11 +632,11 @@ class Experiment:
         ratio = {}
         for r in results:
             ph = r["execution_metrics"]["phases"]
-            if ph.get("baseline") and ph.get("stress") and ph["baseline"]["ops_per_sec"] > 0:
-                ratio[r["qos_class"]] = ph["stress"]["ops_per_sec"] / ph["baseline"]["ops_per_sec"]
+            if ph.get("baseline") and ph.get("stress") and ph["baseline"]["cpu_cores_median"] > 0:
+                ratio[r["qos_class"]] = ph["stress"]["cpu_cores_median"] / ph["baseline"]["cpu_cores_median"]
         g, bu, be = ratio.get("Guaranteed"), ratio.get("Burstable"), ratio.get("BestEffort")
         hierarchy = None not in (g, bu, be) and g >= 0.85 and g + 0.05 >= bu and bu + 0.05 >= be
-        log.info("QOS HIERARCHY: stress/baseline speed G=%s B=%s BE=%s -> respected=%s",
+        log.info("QOS HIERARCHY: stress/baseline CPU share (median cores) G=%s B=%s BE=%s -> respected=%s",
                  *["%.2f" % x if x is not None else "n/a" for x in (g, bu, be)], hierarchy)
 
         report = {
@@ -642,7 +657,7 @@ class Experiment:
                 "peak_node_cpu_millicores": round(peak),
                 "node_cpu_capacity_millicores": round(cap),
                 "node_conditions": cond,
-                "speed_ratio_stress_to_baseline": {q: round(v, 3) for q, v in ratio.items()},
+                "cpu_share_ratio_stress_to_baseline": {q: round(v, 3) for q, v in ratio.items()},
                 "qos_hierarchy_respected": hierarchy,
             },
         }
@@ -650,12 +665,14 @@ class Experiment:
             json.dump(report, f, ensure_ascii=False, indent=2)
         log.info("qos_performance_report.json записан")
 
-        lines = ["| Под | Фаза | оп/с | задача, с | CPU, ядер | throttled периодов | throttled, с | макс. пауза, с |",
-                 "|---|---|---|---|---|---|---|---|"]
+        lines = ["| Под | Фаза | CPU, ядер (медиана) | CPU, ядер (среднее) | оп/с (медиана) | оп на CPU-с | "
+                 "throttled периодов | throttled, с | паузы ВМ, с |",
+                 "|---|---|---|---|---|---|---|---|---|"]
         for short, ph, m in table:
-            lines.append("| %s | %s | %.1f | %s | %.3f | %d/%d (%.1f%%) | %.1f | %.1f |" % (
-                short, ph, m["ops_per_sec"], m["avg_task_duration_sec"], m["cpu_cores"], m["nr_throttled"],
-                m["nr_periods"], m["throttled_ratio_pct"], m["throttled_sec"], m["max_stall_sec"]))
+            lines.append("| %s | %s | %.3f | %.3f | %.1f | %s | %d/%d (%.1f%%) | %.1f | %.1f |" % (
+                short, ph, m["cpu_cores_median"], m["cpu_cores"], m["ops_per_sec_median"], m["ops_per_cpu_sec"],
+                m["nr_throttled"], m["nr_periods"], m["throttled_ratio_pct"], m["throttled_sec"],
+                m["stall_total_sec"]))
         write(os.path.join(self.out, "summary.md"), "\n".join(lines) + "\n")
         print("\n" + "\n".join(lines))
 
