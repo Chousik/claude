@@ -1,0 +1,18 @@
+{"node_m": 1998.787659, "pods": {"qos-burstable-pod": 600.098423, "qos-besteffort-pod": 960.769507, "qos-guaranteed-pod": 398.296509}, "phase": "baseline", "host_t": 1796762646.168}
+{"node_m": 2035.554645, "pods": {"qos-besteffort-pod": 961.189043, "qos-guaranteed-pod": 399.631442, "qos-burstable-pod": 600.098423}, "phase": "baseline", "host_t": 1796762656.448}
+{"node_m": 2008.648321, "pods": {"qos-besteffort-pod": 961.189043, "qos-guaranteed-pod": 399.808907, "qos-burstable-pod": 599.781696}, "phase": "baseline", "host_t": 1796762667.368}
+{"node_m": 2035.226741, "pods": {"qos-guaranteed-pod": 396.411124, "qos-besteffort-pod": 953.663341, "qos-burstable-pod": 599.781696}, "phase": "baseline", "host_t": 1796762678.467}
+{"node_m": 2043.671551, "pods": {"qos-burstable-pod": 594.676397, "qos-besteffort-pod": 918.378692, "qos-guaranteed-pod": 396.411124}, "phase": "baseline", "host_t": 1796762689.685}
+{"node_m": 2039.695826, "pods": {"qos-burstable-pod": 594.676397, "qos-besteffort-pod": 903.268157, "qos-guaranteed-pod": 398.995596}, "phase": "baseline", "host_t": 1796762696.409}
+{"node_m": 3559.771339, "pods": {"qos-besteffort-pod": 404.007708, "qos-guaranteed-pod": 333.385912, "qos-burstable-pod": 293.509569, "node-cpu-stress": 2234.022373}, "phase": "stress", "host_t": 1796762718.138}
+{"node_m": 3631.430657, "pods": {"node-cpu-stress": 2943.54084, "qos-besteffort-pod": 41.32988, "qos-guaranteed-pod": 333.385912, "qos-burstable-pod": 293.509569}, "phase": "stress", "host_t": 1796762729.304}
+{"node_m": 3562.976607, "pods": {"qos-besteffort-pod": 27.972869, "qos-guaranteed-pod": 365.298975, "qos-burstable-pod": 165.781291, "node-cpu-stress": 2899.368058}, "phase": "stress", "host_t": 1796762741.047}
+{"node_m": 3604.058961, "pods": {"qos-guaranteed-pod": 338.810508, "qos-burstable-pod": 166.663853, "qos-besteffort-pod": 27.972869, "node-cpu-stress": 2899.368058}, "phase": "stress", "host_t": 1796762752.549}
+{"node_m": 3629.821619, "pods": {"node-cpu-stress": 2884.157315, "qos-guaranteed-pod": 350.180252, "qos-besteffort-pod": 44.443555, "qos-burstable-pod": 168.088867}, "phase": "stress", "host_t": 1796762763.639}
+{"node_m": 3641.256746, "pods": {"qos-guaranteed-pod": 350.180252, "qos-burstable-pod": 168.088867, "node-cpu-stress": 2898.205694, "qos-besteffort-pod": 28.74398}, "phase": "stress", "host_t": 1796762774.869}
+{"node_m": 3560.722307, "pods": {"qos-burstable-pod": 168.095895, "node-cpu-stress": 2901.268121, "qos-guaranteed-pod": 330.731544, "qos-besteffort-pod": 28.74398}, "phase": "stress", "host_t": 1796762786.241}
+{"node_m": 3602.559496, "pods": {"node-cpu-stress": 2901.268121, "qos-besteffort-pod": 30.910937, "qos-guaranteed-pod": 330.731544, "qos-burstable-pod": 163.764887}, "phase": "stress", "host_t": 1796762797.679}
+{"node_m": 2056.427333, "pods": {"qos-burstable-pod": 255.424046, "qos-guaranteed-pod": 387.698101, "qos-besteffort-pod": 884.460815}, "phase": "recovery", "host_t": 1796762819.712}
+{"node_m": 2038.707264, "pods": {"qos-guaranteed-pod": 387.698101, "qos-besteffort-pod": 884.460815, "qos-burstable-pod": 589.915129}, "phase": "recovery", "host_t": 1796762832.682}
+{"node_m": 2053.363593, "pods": {"qos-guaranteed-pod": 386.974715, "qos-burstable-pod": 586.004548, "qos-besteffort-pod": 898.276774}, "phase": "recovery", "host_t": 1796762844.315}
+{"node_m": 2053.363593, "pods": {"qos-besteffort-pod": 898.276774, "qos-guaranteed-pod": 386.974715, "qos-burstable-pod": 586.004548}, "phase": "recovery", "host_t": 1796762848.779}

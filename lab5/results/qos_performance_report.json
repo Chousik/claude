@@ -1,0 +1,280 @@
+{
+  "experiment_info": {
+    "lab_name": "Lab 5: QoS Enforcement & CPU Starvation in MicroShift (MINC)",
+    "variant": "A: CPU Starvation & CFS Throttling Analysis",
+    "timestamp": "2026-12-08T20:47:34Z",
+    "orchestrator": {
+      "name": "127.0.0.1.nip.io",
+      "kubelet": "v1.32.8",
+      "os_image": "CentOS Stream 9",
+      "kernel": "7.2.11-300.fc45.aarch64",
+      "container_runtime": "cri-o://1.32.8-2.rhaos4.19.git6140265.el9",
+      "cpu_capacity_m": 4000.0,
+      "cpu_allocatable_m": 4000.0,
+      "memory_capacity_mi": 5891
+    },
+    "workload": "python3 recursive fib(20) loop, 1 task = 1000 calls",
+    "node_stress": {
+      "tool": "stress-ng --cpu 8",
+      "workers": 8,
+      "requests_cpu_m": 3045,
+      "qos_class": "Burstable",
+      "image": "ghcr.io/colinianking/stress-ng:latest"
+    },
+    "phases_sec": {
+      "baseline": 61.2,
+      "stress": 91.0,
+      "recovery": 41.0
+    }
+  },
+  "pods_performance": [
+    {
+      "pod_name": "qos-guaranteed-pod",
+      "qos_class": "Guaranteed",
+      "resources_config": {
+        "cpu_request": "400m",
+        "cpu_limit": "400m",
+        "memory_request": "128Mi",
+        "memory_limit": "128Mi"
+      },
+      "final_state": "Running",
+      "restart_count": 0,
+      "execution_metrics": {
+        "avg_task_duration_sec": 4.79,
+        "avg_task_duration_baseline_sec": 3.25,
+        "performance_degradation_pct": 11.8,
+        "oom_killed": false,
+        "evicted": false,
+        "throttling_observed": true,
+        "starvation_observed": false,
+        "phases": {
+          "baseline": {
+            "window_sec": 61.2,
+            "samples": 61,
+            "ops": 34218,
+            "ops_per_sec": 558.99,
+            "avg_task_duration_sec": 3.25,
+            "cpu_cores": 0.397,
+            "nr_periods": 611,
+            "nr_throttled": 392,
+            "throttled_ratio_pct": 64.2,
+            "throttled_sec": 11.64,
+            "max_stall_sec": 1.0,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.4,
+            "ops_per_sec_median": 308.0,
+            "ops_per_cpu_sec": 1408.0,
+            "rate_cv_pct": 58.8
+          },
+          "stress": {
+            "window_sec": 91.0,
+            "samples": 90,
+            "ops": 18503,
+            "ops_per_sec": 203.32,
+            "avg_task_duration_sec": 4.79,
+            "cpu_cores": 0.344,
+            "nr_periods": 904,
+            "nr_throttled": 266,
+            "throttled_ratio_pct": 29.4,
+            "throttled_sec": 2.24,
+            "max_stall_sec": 1.0,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.353,
+            "ops_per_sec_median": 208.7,
+            "ops_per_cpu_sec": 591.0,
+            "rate_cv_pct": 15.6
+          },
+          "recovery": {
+            "window_sec": 41.0,
+            "samples": 41,
+            "ops": 10266,
+            "ops_per_sec": 250.18,
+            "avg_task_duration_sec": 3.79,
+            "cpu_cores": 0.394,
+            "nr_periods": 410,
+            "nr_throttled": 263,
+            "throttled_ratio_pct": 64.1,
+            "throttled_sec": 9.58,
+            "max_stall_sec": 1.0,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.4,
+            "ops_per_sec_median": 263.7,
+            "ops_per_cpu_sec": 635.0,
+            "rate_cv_pct": 17.4
+          }
+        }
+      }
+    },
+    {
+      "pod_name": "qos-burstable-pod",
+      "qos_class": "Burstable",
+      "resources_config": {
+        "cpu_request": "150m",
+        "cpu_limit": "600m",
+        "memory_request": "64Mi",
+        "memory_limit": "128Mi"
+      },
+      "final_state": "Running",
+      "restart_count": 0,
+      "execution_metrics": {
+        "avg_task_duration_sec": 10.76,
+        "avg_task_duration_baseline_sec": 2.13,
+        "performance_degradation_pct": 73.5,
+        "oom_killed": false,
+        "evicted": false,
+        "throttling_observed": true,
+        "starvation_observed": true,
+        "phases": {
+          "baseline": {
+            "window_sec": 61.2,
+            "samples": 61,
+            "ops": 51325,
+            "ops_per_sec": 838.46,
+            "avg_task_duration_sec": 2.13,
+            "cpu_cores": 0.594,
+            "nr_periods": 612,
+            "nr_throttled": 451,
+            "throttled_ratio_pct": 73.7,
+            "throttled_sec": 3.16,
+            "max_stall_sec": 1.1,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.6,
+            "ops_per_sec_median": 470.0,
+            "ops_per_cpu_sec": 1412.0,
+            "rate_cv_pct": 58.8
+          },
+          "stress": {
+            "window_sec": 91.0,
+            "samples": 90,
+            "ops": 8648,
+            "ops_per_sec": 95.03,
+            "avg_task_duration_sec": 10.76,
+            "cpu_cores": 0.165,
+            "nr_periods": 909,
+            "nr_throttled": 2,
+            "throttled_ratio_pct": 0.2,
+            "throttled_sec": 0.01,
+            "max_stall_sec": 1.0,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.159,
+            "ops_per_sec_median": 93.0,
+            "ops_per_cpu_sec": 576.0,
+            "rate_cv_pct": 19.9
+          },
+          "recovery": {
+            "window_sec": 41.0,
+            "samples": 41,
+            "ops": 15385,
+            "ops_per_sec": 374.93,
+            "avg_task_duration_sec": 2.52,
+            "cpu_cores": 0.595,
+            "nr_periods": 412,
+            "nr_throttled": 399,
+            "throttled_ratio_pct": 96.8,
+            "throttled_sec": 5.78,
+            "max_stall_sec": 1.1,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.6,
+            "ops_per_sec_median": 396.8,
+            "ops_per_cpu_sec": 630.0,
+            "rate_cv_pct": 18.0
+          }
+        }
+      }
+    },
+    {
+      "pod_name": "qos-besteffort-pod",
+      "qos_class": "BestEffort",
+      "resources_config": {
+        "cpu_request": "None",
+        "cpu_limit": "None",
+        "memory_request": "None",
+        "memory_limit": "None"
+      },
+      "final_state": "Running",
+      "restart_count": 0,
+      "execution_metrics": {
+        "avg_task_duration_sec": 64.13,
+        "avg_task_duration_baseline_sec": 1.36,
+        "performance_degradation_pct": 96.9,
+        "oom_killed": false,
+        "evicted": false,
+        "throttling_observed": false,
+        "starvation_observed": true,
+        "phases": {
+          "baseline": {
+            "window_sec": 61.2,
+            "samples": 61,
+            "ops": 82088,
+            "ops_per_sec": 1341.01,
+            "avg_task_duration_sec": 1.36,
+            "cpu_cores": 0.933,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 1.0,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.935,
+            "ops_per_sec_median": 736.1,
+            "ops_per_cpu_sec": 1438.0,
+            "rate_cv_pct": 60.1
+          },
+          "stress": {
+            "window_sec": 91.0,
+            "samples": 86,
+            "ops": 1715,
+            "ops_per_sec": 18.85,
+            "avg_task_duration_sec": 64.13,
+            "cpu_cores": 0.034,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 1.3,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.029,
+            "ops_per_sec_median": 15.6,
+            "ops_per_cpu_sec": 559.0,
+            "rate_cv_pct": 70.9
+          },
+          "recovery": {
+            "window_sec": 41.0,
+            "samples": 41,
+            "ops": 23733,
+            "ops_per_sec": 578.37,
+            "avg_task_duration_sec": 1.61,
+            "cpu_cores": 0.912,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 1.0,
+            "stall_total_sec": 0.0,
+            "cpu_cores_median": 0.928,
+            "ops_per_sec_median": 621.1,
+            "ops_per_cpu_sec": 634.0,
+            "rate_cv_pct": 19.9
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "node_pressure_triggered": true,
+    "peak_node_cpu_millicores": 3641,
+    "node_cpu_capacity_millicores": 4000,
+    "node_conditions": {
+      "MemoryPressure": "False",
+      "DiskPressure": "False",
+      "PIDPressure": "False",
+      "Ready": "True"
+    },
+    "cpu_share_ratio_stress_to_baseline": {
+      "Guaranteed": 0.882,
+      "Burstable": 0.265,
+      "BestEffort": 0.031
+    },
+    "qos_hierarchy_respected": true
+  }
+}

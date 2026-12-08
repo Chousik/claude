@@ -1,0 +1,25 @@
+LAST SEEN   TYPE     REASON      OBJECT                   MESSAGE
+4m7s        Normal   Scheduled   pod/qos-besteffort-pod   Successfully assigned lab5-qos/qos-besteffort-pod to 127.0.0.1.nip.io
+4m7s        Normal   Scheduled   pod/qos-burstable-pod    Successfully assigned lab5-qos/qos-burstable-pod to 127.0.0.1.nip.io
+4m7s        Normal   Scheduled   pod/qos-guaranteed-pod   Successfully assigned lab5-qos/qos-guaranteed-pod to 127.0.0.1.nip.io
+4m7s        Normal   Pulled      pod/qos-besteffort-pod   Container image "docker.io/library/python:3.12-slim" already present on machine
+4m7s        Normal   Created     pod/qos-besteffort-pod   Created container: workload
+4m7s        Normal   Started     pod/qos-besteffort-pod   Started container workload
+4m7s        Normal   Pulled      pod/qos-burstable-pod    Container image "docker.io/library/python:3.12-slim" already present on machine
+4m7s        Normal   Created     pod/qos-burstable-pod    Created container: workload
+4m7s        Normal   Started     pod/qos-burstable-pod    Started container workload
+4m7s        Normal   Pulled      pod/qos-guaranteed-pod   Container image "docker.io/library/python:3.12-slim" already present on machine
+4m7s        Normal   Created     pod/qos-guaranteed-pod   Created container: workload
+4m7s        Normal   Started     pod/qos-guaranteed-pod   Started container workload
+
+LAST SEEN   TYPE     REASON      OBJECT                MESSAGE
+2m35s       Normal   Scheduled   pod/node-cpu-stress   Successfully assigned lab5-stress/node-cpu-stress to 127.0.0.1.nip.io
+4m6s        Normal   Scheduled   pod/stress-prepull    Successfully assigned lab5-stress/stress-prepull to 127.0.0.1.nip.io
+4m6s        Normal   Pulling     pod/stress-prepull    Pulling image "ghcr.io/colinianking/stress-ng:latest"
+4m3s        Normal   Pulled      pod/stress-prepull    Successfully pulled image "ghcr.io/colinianking/stress-ng:latest" in 2.699s (2.699s including waiting). Image size: 154186801 bytes.
+4m3s        Normal   Created     pod/stress-prepull    Created container: stress
+4m3s        Normal   Started     pod/stress-prepull    Started container stress
+2m35s       Normal   Pulling     pod/node-cpu-stress   Pulling image "ghcr.io/colinianking/stress-ng:latest"
+2m32s       Normal   Pulled      pod/node-cpu-stress   Successfully pulled image "ghcr.io/colinianking/stress-ng:latest" in 2.781s (2.781s including waiting). Image size: 154186801 bytes.
+2m32s       Normal   Created     pod/node-cpu-stress   Created container: stress
+2m32s       Normal   Started     pod/node-cpu-stress   Started container stress
