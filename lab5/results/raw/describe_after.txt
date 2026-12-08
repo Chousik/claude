@@ -1,0 +1,198 @@
+Name:             qos-besteffort-pod
+Namespace:        lab5-qos
+Priority:         0
+Service Account:  default
+Node:             127.0.0.1.nip.io/10.88.0.2
+Start Time:       Tue, 08 Dec 2026 23:26:58 +0300
+Labels:           app=lab5-qos
+                  qos=besteffort
+Annotations:      openshift.io/scc: nonroot-v2
+                  seccomp.security.alpha.kubernetes.io/pod: runtime/default
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.5
+IPs:
+  IP:  10.42.0.5
+Containers:
+  workload:
+    Container ID:    cri-o://cd65fcb4f21f87c1a2fcf84512054bf989d1126e7bdee6341e7a587bbfced37c
+    Image:           docker.io/library/python:3.12-slim
+    Image ID:        docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    Port:            <none>
+    Host Port:       <none>
+    SeccompProfile:  RuntimeDefault
+    Command:
+      python3
+      -u
+      /app/cpu_worker.py
+    State:          Running
+      Started:      Tue, 08 Dec 2026 23:27:36 +0300
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      POD_NAME:  qos-besteffort-pod (v1:metadata.name)
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-dw96g (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      cpu-worker
+    Optional:  false
+  kube-api-access-dw96g:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+    ConfigMapName:           openshift-service-ca.crt
+    Optional:                false
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             qos-burstable-pod
+Namespace:        lab5-qos
+Priority:         0
+Service Account:  default
+Node:             127.0.0.1.nip.io/10.88.0.2
+Start Time:       Tue, 08 Dec 2026 23:26:58 +0300
+Labels:           app=lab5-qos
+                  qos=burstable
+Annotations:      openshift.io/scc: nonroot-v2
+                  seccomp.security.alpha.kubernetes.io/pod: runtime/default
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.4
+IPs:
+  IP:  10.42.0.4
+Containers:
+  workload:
+    Container ID:    cri-o://c7d44f5548d9b8e075105db31d515189f06055e8049498209224ad9548f2ef5b
+    Image:           docker.io/library/python:3.12-slim
+    Image ID:        docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    Port:            <none>
+    Host Port:       <none>
+    SeccompProfile:  RuntimeDefault
+    Command:
+      python3
+      -u
+      /app/cpu_worker.py
+    State:          Running
+      Started:      Tue, 08 Dec 2026 23:27:36 +0300
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     600m
+      memory:  128Mi
+    Requests:
+      cpu:     150m
+      memory:  64Mi
+    Environment:
+      POD_NAME:  qos-burstable-pod (v1:metadata.name)
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-znprf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      cpu-worker
+    Optional:  false
+  kube-api-access-znprf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+    ConfigMapName:           openshift-service-ca.crt
+    Optional:                false
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/memory-pressure:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             qos-guaranteed-pod
+Namespace:        lab5-qos
+Priority:         0
+Service Account:  default
+Node:             127.0.0.1.nip.io/10.88.0.2
+Start Time:       Tue, 08 Dec 2026 23:26:58 +0300
+Labels:           app=lab5-qos
+                  qos=guaranteed
+Annotations:      openshift.io/scc: nonroot-v2
+                  seccomp.security.alpha.kubernetes.io/pod: runtime/default
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.3
+IPs:
+  IP:  10.42.0.3
+Containers:
+  workload:
+    Container ID:    cri-o://2f37248d1565e3809c556dec71ec4aaebb5d7f31c6e78d7f8d60ae052180d00c
+    Image:           docker.io/library/python:3.12-slim
+    Image ID:        docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    Port:            <none>
+    Host Port:       <none>
+    SeccompProfile:  RuntimeDefault
+    Command:
+      python3
+      -u
+      /app/cpu_worker.py
+    State:          Running
+      Started:      Tue, 08 Dec 2026 23:27:36 +0300
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     400m
+      memory:  128Mi
+    Requests:
+      cpu:     400m
+      memory:  128Mi
+    Environment:
+      POD_NAME:  qos-guaranteed-pod (v1:metadata.name)
+    Mounts:
+      /app from app (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-7tmdm (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  app:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      cpu-worker
+    Optional:  false
+  kube-api-access-7tmdm:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+    ConfigMapName:           openshift-service-ca.crt
+    Optional:                false
+QoS Class:                   Guaranteed
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/memory-pressure:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s

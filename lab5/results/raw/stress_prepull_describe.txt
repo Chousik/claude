@@ -1,0 +1,69 @@
+Name:             stress-prepull
+Namespace:        lab5-stress
+Priority:         0
+Service Account:  default
+Node:             127.0.0.1.nip.io/10.88.0.2
+Start Time:       Tue, 08 Dec 2026 23:27:37 +0300
+Labels:           app=lab5-stress
+Annotations:      openshift.io/scc: nonroot-v2
+                  seccomp.security.alpha.kubernetes.io/pod: runtime/default
+Status:           Failed
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.11
+IPs:
+  IP:  10.42.0.11
+Containers:
+  stress:
+    Container ID:    cri-o://3f6d5c9d5c7cb5d3b91a8f061f5485802287c3efd9e63e77ceabbd17559c92c2
+    Image:           ghcr.io/colinianking/stress-ng:latest
+    Image ID:        ghcr.io/colinianking/stress-ng@sha256:8e808578bbdf141ae54312a4c9f77e12268bd58c5800c28f50e7277d3c75a22f
+    Port:            <none>
+    Host Port:       <none>
+    SeccompProfile:  RuntimeDefault
+    Args:
+      --cpu
+      1
+      --timeout
+      2s
+      --metrics-brief
+    State:          Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Tue, 08 Dec 2026 23:27:49 +0300
+      Finished:     Tue, 08 Dec 2026 23:27:49 +0300
+    Ready:          False
+    Restart Count:  0
+    Requests:
+      memory:     64Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-swkt2 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-swkt2:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+    ConfigMapName:           openshift-service-ca.crt
+    Optional:                false
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/memory-pressure:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  14s   default-scheduler  Successfully assigned lab5-stress/stress-prepull to 127.0.0.1.nip.io
+  Normal  Pulling    15s   kubelet            spec.containers{stress}: Pulling image "ghcr.io/colinianking/stress-ng:latest"
+  Normal  Pulled     3s    kubelet            spec.containers{stress}: Successfully pulled image "ghcr.io/colinianking/stress-ng:latest" in 11.545s (11.545s including waiting). Image size: 154186801 bytes.
+  Normal  Created    3s    kubelet            spec.containers{stress}: Created container: stress
+  Normal  Started    3s    kubelet            spec.containers{stress}: Started container stress

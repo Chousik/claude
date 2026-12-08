@@ -1,0 +1,92 @@
+Name:               127.0.0.1.nip.io
+Roles:              control-plane,master,worker
+Labels:             beta.kubernetes.io/arch=arm64
+                    beta.kubernetes.io/os=linux
+                    kubernetes.io/arch=arm64
+                    kubernetes.io/hostname=127.0.0.1.nip.io
+                    kubernetes.io/os=linux
+                    node-role.kubernetes.io/control-plane=
+                    node-role.kubernetes.io/master=
+                    node-role.kubernetes.io/worker=
+                    node.kubernetes.io/instance-type=rhde
+                    node.openshift.io/os_id=centos
+Annotations:        volumes.kubernetes.io/controller-managed-attach-detach: true
+CreationTimestamp:  Tue, 08 Dec 2026 23:26:42 +0300
+Taints:             <none>
+Unschedulable:      false
+Lease:
+  HolderIdentity:  127.0.0.1.nip.io
+  AcquireTime:     <unset>
+  RenewTime:       Tue, 08 Dec 2026 23:26:52 +0300
+Conditions:
+  Type             Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----             ------  -----------------                 ------------------                ------                       -------
+  MemoryPressure   False   Tue, 08 Dec 2026 23:26:57 +0300   Tue, 08 Dec 2026 23:26:42 +0300   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure     False   Tue, 08 Dec 2026 23:26:57 +0300   Tue, 08 Dec 2026 23:26:42 +0300   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure      False   Tue, 08 Dec 2026 23:26:57 +0300   Tue, 08 Dec 2026 23:26:42 +0300   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready            True    Tue, 08 Dec 2026 23:26:57 +0300   Tue, 08 Dec 2026 23:26:57 +0300   KubeletReady                 kubelet is posting ready status
+Addresses:
+  InternalIP:  10.88.0.2
+  Hostname:    127.0.0.1.nip.io
+Capacity:
+  cpu:                4
+  ephemeral-storage:  40382Mi
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  hugepages-32Mi:     0
+  hugepages-64Ki:     0
+  memory:             6032892Ki
+  pods:               250
+Allocatable:
+  cpu:                4
+  ephemeral-storage:  40382Mi
+  hugepages-1Gi:      0
+  hugepages-2Mi:      0
+  hugepages-32Mi:     0
+  hugepages-64Ki:     0
+  memory:             6032892Ki
+  pods:               250
+System Info:
+  Machine ID:                           62f91089da3b432c8acd752766129b45
+  System UUID:                          62f91089da3b432c8acd752766129b45
+  Boot ID:                              a40661cb-9ab5-49b8-86fe-76e5d5458956
+  Kernel Version:                       7.2.11-300.fc45.aarch64
+  OS Image:                             CentOS Stream 9
+  Operating System:                     linux
+  Architecture:                         arm64
+  Container Runtime Version:            cri-o://1.32.8-2.rhaos4.19.git6140265.el9
+  Kubelet Version:                      v1.32.8
+PodCIDR:                                10.42.0.0/24
+PodCIDRs:                               10.42.0.0/24
+Non-terminated Pods:                    (7 in total)
+  Namespace                             Name                                 CPU Requests  CPU Limits  Memory Requests  Memory Limits  Age
+  ---------                             ----                                 ------------  ----------  ---------------  -------------  ---
+  kube-kindnet                          kube-kindnet-ds-ttpcb                100m (2%)     0 (0%)      50Mi (0%)        0 (0%)         16s
+  kube-proxy                            kube-proxy-9hzzp                     0 (0%)        0 (0%)      0 (0%)           0 (0%)         16s
+  openshift-dns                         dns-default-g6tv6                    60m (1%)      0 (0%)      110Mi (1%)       0 (0%)         1s
+  openshift-dns                         node-resolver-k7wff                  5m (0%)       0 (0%)      21Mi (0%)        0 (0%)         16s
+  openshift-operator-lifecycle-manager  catalog-operator-74f4bb6845-nxbnx    10m (0%)      0 (0%)      80Mi (1%)        0 (0%)         15s
+  openshift-operator-lifecycle-manager  olm-operator-f775d87cc-tpxqr         10m (0%)      0 (0%)      160Mi (2%)       0 (0%)         15s
+  openshift-service-ca                  service-ca-5d9c84f97b-xb5qb          10m (0%)      0 (0%)      120Mi (2%)       0 (0%)         24s
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                195m (4%)   0 (0%)
+  memory             541Mi (9%)  0 (0%)
+  ephemeral-storage  0 (0%)      0 (0%)
+  hugepages-1Gi      0 (0%)      0 (0%)
+  hugepages-2Mi      0 (0%)      0 (0%)
+  hugepages-32Mi     0 (0%)      0 (0%)
+  hugepages-64Ki     0 (0%)      0 (0%)
+Events:
+  Type    Reason                   Age                From             Message
+  ----    ------                   ----               ----             -------
+  Normal  Starting                 14s                kube-proxy       
+  Normal  Starting                 26s                kubelet          Starting kubelet.
+  Normal  NodeHasSufficientMemory  16s (x2 over 26s)  kubelet          Node 127.0.0.1.nip.io status is now: NodeHasSufficientMemory
+  Normal  NodeHasNoDiskPressure    16s (x2 over 26s)  kubelet          Node 127.0.0.1.nip.io status is now: NodeHasNoDiskPressure
+  Normal  NodeHasSufficientPID     16s (x2 over 26s)  kubelet          Node 127.0.0.1.nip.io status is now: NodeHasSufficientPID
+  Normal  NodeAllocatableEnforced  16s                kubelet          Updated Node Allocatable limit across pods
+  Normal  RegisteredNode           12s                node-controller  Node 127.0.0.1.nip.io event: Registered Node 127.0.0.1.nip.io in Controller
+  Normal  NodeReady                1s                 kubelet          Node 127.0.0.1.nip.io status is now: NodeReady

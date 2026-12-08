@@ -1,0 +1,4 @@
+NAME                 READY   STATUS    RESTARTS   AGE   IP          NODE               NOMINATED NODE   READINESS GATES
+qos-besteffort-pod   1/1     Running   0          38s   10.42.0.5   127.0.0.1.nip.io   <none>           <none>
+qos-burstable-pod    1/1     Running   0          38s   10.42.0.4   127.0.0.1.nip.io   <none>           <none>
+qos-guaranteed-pod   1/1     Running   0          38s   10.42.0.3   127.0.0.1.nip.io   <none>           <none>

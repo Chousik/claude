@@ -1,0 +1,135 @@
+2026-12-08 23:26:58,140 [INFO] START: Lab 5 variant A (CPU Starvation & CFS Throttling) experiment started
+2026-12-08 23:26:58,141 [INFO] CLI: oc
+2026-12-08 23:26:58,214 [INFO] NODE: {"name": "127.0.0.1.nip.io", "ready": true, "cpu_capacity_m": 4000.0, "cpu_allocatable_m": 4000.0, "memory_capacity_mi": 5891, "memory_allocatable_mi": 5891, "kubelet": "v1.32.8", "os_image": "CentOS Stream 9", "kernel": "7.2.11-300.fc45.aarch64", "container_runtime": "cri-o://1.32.8-2.rhaos4.19.git6140265.el9", "nodes_total": 1}
+2026-12-08 23:26:58,286 [INFO] Очистка предыдущего прогона (namespaces lab5-qos, lab5-stress)
+2026-12-08 23:26:58,388 [INFO] START: oc apply -f qos_manifests.yaml
+2026-12-08 23:26:58,485 [INFO] namespace/lab5-qos created; configmap/cpu-worker created; pod/qos-guaranteed-pod created; pod/qos-burstable-pod created; pod/qos-besteffort-pod created
+2026-12-08 23:26:58,485 [INFO] Ожидание Ready (первый раз скачивается образ python:3.12-slim)
+2026-12-08 23:27:36,220 [INFO] pod/qos-besteffort-pod condition met; pod/qos-burstable-pod condition met; pod/qos-guaranteed-pod condition met
+2026-12-08 23:27:36,345 [INFO] POD qos-guaranteed-pod phase=Running qosClass=Guaranteed (ожидался Guaranteed)
+2026-12-08 23:27:36,345 [INFO] POD qos-burstable-pod phase=Running qosClass=Burstable (ожидался Burstable)
+2026-12-08 23:27:36,345 [INFO] POD qos-besteffort-pod phase=Running qosClass=BestEffort (ожидался BestEffort)
+2026-12-08 23:27:36,491 [INFO] oc describe pod (до нагрузки) -> raw/describe_before.txt
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-besteffort-pod | Status: Running
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-besteffort-pod | State: Running
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-besteffort-pod | Restart Count: 0
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-besteffort-pod | QoS Class: BestEffort
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | Status: Running
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | State: Running
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | Restart Count: 0
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | Limits cpu: 600m
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | Limits memory: 128Mi
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | Requests cpu: 150m
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | Requests memory: 64Mi
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-burstable-pod | QoS Class: Burstable
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | Status: Running
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | State: Running
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | Restart Count: 0
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | Limits cpu: 400m
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | Limits memory: 128Mi
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | Requests cpu: 400m
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | Requests memory: 128Mi
+2026-12-08 23:27:36,491 [INFO] DESCRIBE qos-guaranteed-pod | QoS Class: Guaranteed
+2026-12-08 23:27:36,868 [INFO] Смещение часов узла относительно хоста: 0.344 c (rtt 0.101 c)
+2026-12-08 23:27:36,933 [INFO] CPU узла: allocatable=4000m, requests всех подов=855m, свободно=3145m
+2026-12-08 23:27:36,986 [INFO] Скачивание образа ghcr.io/colinianking/stress-ng:latest (пробный запуск stress-ng)
+2026-12-08 23:27:52,077 [INFO] stress-prepull: Failed; aborting: temp-path '.' must be readable and writeable
+2026-12-08 23:27:52,078 [WARNING] stress-ng образ не запустился (Failed), используется Python CPU burner
+2026-12-08 23:27:56,509 [INFO] Прогрев 20 c
+2026-12-08 23:28:16,515 [INFO] START: phase=baseline (60 c, узел без внешней нагрузки)
+2026-12-08 23:28:27,318 [INFO] SAMPLE phase=baseline node_cpu=2022m/4000m BE=912m B=595m G=400m
+2026-12-08 23:28:27,822 [INFO] EVENT ns=lab5-qos Pod/qos-besteffort-pod reason=Scheduled: Successfully assigned lab5-qos/qos-besteffort-pod to 127.0.0.1.nip.io
+2026-12-08 23:28:27,823 [INFO] EVENT ns=lab5-qos Pod/qos-besteffort-pod reason=Pulling: Pulling image "docker.io/library/python:3.12-slim"
+2026-12-08 23:28:27,823 [INFO] EVENT ns=lab5-qos Pod/qos-besteffort-pod reason=Pulled: Successfully pulled image "docker.io/library/python:3.12-slim" in 36.762s (36.763s including waiting). Image size: 148730966 bytes.
+2026-12-08 23:28:27,823 [INFO] EVENT ns=lab5-qos Pod/qos-besteffort-pod reason=Created: Created container: workload
+2026-12-08 23:28:27,823 [INFO] EVENT ns=lab5-qos Pod/qos-besteffort-pod reason=Started: Started container workload
+2026-12-08 23:28:27,823 [INFO] EVENT ns=lab5-qos Pod/qos-burstable-pod reason=Scheduled: Successfully assigned lab5-qos/qos-burstable-pod to 127.0.0.1.nip.io
+2026-12-08 23:28:27,824 [INFO] EVENT ns=lab5-qos Pod/qos-burstable-pod reason=Pulling: Pulling image "docker.io/library/python:3.12-slim"
+2026-12-08 23:28:27,824 [INFO] EVENT ns=lab5-qos Pod/qos-burstable-pod reason=Pulled: Successfully pulled image "docker.io/library/python:3.12-slim" in 36.828s (36.828s including waiting). Image size: 148730966 bytes.
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-burstable-pod reason=Created: Created container: workload
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-burstable-pod reason=Started: Started container workload
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-guaranteed-pod reason=Scheduled: Successfully assigned lab5-qos/qos-guaranteed-pod to 127.0.0.1.nip.io
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-guaranteed-pod reason=Pulling: Pulling image "docker.io/library/python:3.12-slim"
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-guaranteed-pod reason=Pulled: Successfully pulled image "docker.io/library/python:3.12-slim" in 36.809s (36.809s including waiting). Image size: 148730966 bytes.
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-guaranteed-pod reason=Created: Created container: workload
+2026-12-08 23:28:27,825 [INFO] EVENT ns=lab5-qos Pod/qos-guaranteed-pod reason=Started: Started container workload
+2026-12-08 23:28:28,060 [INFO] EVENT ns=lab5-stress Pod/stress-prepull-py reason=Scheduled: Successfully assigned lab5-stress/stress-prepull-py to 127.0.0.1.nip.io
+2026-12-08 23:28:28,061 [INFO] EVENT ns=lab5-stress Pod/stress-prepull-py reason=Pulled: Container image "docker.io/library/python:3.12-slim" already present on machine
+2026-12-08 23:28:28,061 [INFO] EVENT ns=lab5-stress Pod/stress-prepull-py reason=Created: Created container: stress
+2026-12-08 23:28:28,061 [INFO] EVENT ns=lab5-stress Pod/stress-prepull-py reason=Started: Started container stress
+2026-12-08 23:28:28,061 [INFO] EVENT ns=lab5-stress Pod/stress-prepull reason=Scheduled: Successfully assigned lab5-stress/stress-prepull to 127.0.0.1.nip.io
+2026-12-08 23:28:28,061 [INFO] EVENT ns=lab5-stress Pod/stress-prepull reason=Pulling: Pulling image "ghcr.io/colinianking/stress-ng:latest"
+2026-12-08 23:28:28,062 [INFO] EVENT ns=lab5-stress Pod/stress-prepull reason=Pulled: Successfully pulled image "ghcr.io/colinianking/stress-ng:latest" in 11.545s (11.545s including waiting). Image size: 154186801 bytes.
+2026-12-08 23:28:28,062 [INFO] EVENT ns=lab5-stress Pod/stress-prepull reason=Created: Created container: stress
+2026-12-08 23:28:28,062 [INFO] EVENT ns=lab5-stress Pod/stress-prepull reason=Started: Started container stress
+2026-12-08 23:28:39,742 [INFO] SAMPLE phase=baseline node_cpu=2052m/4000m BE=853m B=531m G=391m
+2026-12-08 23:28:51,068 [INFO] SAMPLE phase=baseline node_cpu=1964m/4000m BE=853m B=531m G=377m
+2026-12-08 23:29:18,721 [INFO] SAMPLE phase=baseline node_cpu=2020m/4000m BE=846m B=395m G=285m
+2026-12-08 23:29:21,639 [INFO] STOP: phase=baseline
+2026-12-08 23:29:21,639 [INFO] START: CPU stress test initiated: python cpu burner, timeout 100 c, requests.cpu=3045m, limits нет
+2026-12-08 23:29:27,243 [INFO] stress-под Running (qosClass=Burstable), разгон 5 c
+2026-12-08 23:29:32,246 [INFO] START: phase=stress (90 c)
+2026-12-08 23:29:42,552 [INFO] SAMPLE phase=stress node_cpu=3828m/4000m node-cpu-stress=2978m BE=218m B=387m G=349m
+2026-12-08 23:29:42,738 [INFO] EVENT ns=lab5-stress Pod/node-cpu-stress reason=Scheduled: Successfully assigned lab5-stress/node-cpu-stress to 127.0.0.1.nip.io
+2026-12-08 23:29:42,739 [INFO] EVENT ns=lab5-stress Pod/node-cpu-stress reason=Pulled: Container image "docker.io/library/python:3.12-slim" already present on machine
+2026-12-08 23:29:42,739 [INFO] EVENT ns=lab5-stress Pod/node-cpu-stress reason=Created: Created container: stress
+2026-12-08 23:29:42,739 [INFO] EVENT ns=lab5-stress Pod/node-cpu-stress reason=Started: Started container stress
+2026-12-08 23:29:52,944 [INFO] SAMPLE phase=stress node_cpu=3831m/4000m node-cpu-stress=2978m BE=32m B=166m G=373m
+2026-12-08 23:30:03,460 [INFO] SAMPLE phase=stress node_cpu=3814m/4000m node-cpu-stress=3211m BE=32m B=165m G=379m
+2026-12-08 23:30:14,581 [INFO] SAMPLE phase=stress node_cpu=3610m/4000m node-cpu-stress=3211m BE=32m B=165m G=347m
+2026-12-08 23:30:25,540 [INFO] SAMPLE phase=stress node_cpu=3638m/4000m node-cpu-stress=2990m BE=32m B=158m G=347m
+2026-12-08 23:30:36,527 [INFO] SAMPLE phase=stress node_cpu=3632m/4000m node-cpu-stress=2973m BE=27m B=154m G=361m
+2026-12-08 23:30:48,002 [INFO] SAMPLE phase=stress node_cpu=3648m/4000m node-cpu-stress=3019m BE=32m B=154m G=331m
+2026-12-08 23:30:59,346 [INFO] SAMPLE phase=stress node_cpu=3582m/4000m node-cpu-stress=3019m BE=29m B=168m G=331m
+2026-12-08 23:31:02,488 [INFO] SAMPLE phase=stress node_cpu=3582m/4000m node-cpu-stress=3019m BE=29m B=168m G=355m
+2026-12-08 23:31:03,164 [INFO] STOP: phase=stress
+2026-12-08 23:31:08,794 [INFO] STRESS-NG | python cpu burner: 8 workers, 100 s
+2026-12-08 23:31:08,795 [INFO] STOP: CPU stress test completed (pod Succeeded)
+2026-12-08 23:31:14,093 [INFO] START: phase=recovery (40 c)
+2026-12-08 23:31:24,699 [INFO] SAMPLE phase=recovery node_cpu=2021m/4000m BE=489m B=600m G=360m
+2026-12-08 23:31:35,714 [INFO] SAMPLE phase=recovery node_cpu=2029m/4000m BE=921m B=600m G=400m
+2026-12-08 23:31:46,475 [INFO] SAMPLE phase=recovery node_cpu=2070m/4000m BE=921m B=585m G=401m
+2026-12-08 23:31:54,453 [INFO] SAMPLE phase=recovery node_cpu=2023m/4000m BE=918m B=585m G=401m
+2026-12-08 23:31:55,159 [INFO] STOP: phase=recovery
+2026-12-08 23:31:58,293 [INFO] Смещение часов в конце: 0.146 c, используется 0.245 c
+2026-12-08 23:31:58,526 [INFO] oc describe pod (после нагрузки) -> raw/describe_after.txt
+2026-12-08 23:31:58,527 [INFO] DESCRIBE qos-besteffort-pod | Status: Running
+2026-12-08 23:31:58,527 [INFO] DESCRIBE qos-besteffort-pod | State: Running
+2026-12-08 23:31:58,527 [INFO] DESCRIBE qos-besteffort-pod | Restart Count: 0
+2026-12-08 23:31:58,527 [INFO] DESCRIBE qos-besteffort-pod | QoS Class: BestEffort
+2026-12-08 23:31:58,527 [INFO] DESCRIBE qos-burstable-pod | Status: Running
+2026-12-08 23:31:58,527 [INFO] DESCRIBE qos-burstable-pod | State: Running
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-burstable-pod | Restart Count: 0
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-burstable-pod | Limits cpu: 600m
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-burstable-pod | Limits memory: 128Mi
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-burstable-pod | Requests cpu: 150m
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-burstable-pod | Requests memory: 64Mi
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-burstable-pod | QoS Class: Burstable
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-guaranteed-pod | Status: Running
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-guaranteed-pod | State: Running
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-guaranteed-pod | Restart Count: 0
+2026-12-08 23:31:58,528 [INFO] DESCRIBE qos-guaranteed-pod | Limits cpu: 400m
+2026-12-08 23:31:58,529 [INFO] DESCRIBE qos-guaranteed-pod | Limits memory: 128Mi
+2026-12-08 23:31:58,529 [INFO] DESCRIBE qos-guaranteed-pod | Requests cpu: 400m
+2026-12-08 23:31:58,529 [INFO] DESCRIBE qos-guaranteed-pod | Requests memory: 128Mi
+2026-12-08 23:31:58,529 [INFO] DESCRIBE qos-guaranteed-pod | QoS Class: Guaranteed
+2026-12-08 23:31:59,473 [INFO] NODE CONDITIONS: {'MemoryPressure': 'False', 'DiskPressure': 'False', 'PIDPressure': 'False', 'Ready': 'True'}
+2026-12-08 23:32:00,041 [INFO] WORKER qos-guaranteed-pod | START pod=qos-guaranteed-pod fib_n=20 cpu.max=40000/100000 cpu.weight=49
+2026-12-08 23:32:00,045 [INFO] THROTTLING: pod=qos-guaranteed-pod phase=baseline ops/s=148.9 cpu=0.304 cores nr_throttled=475/560 (84.8%) throttled=11.2s max_stall=8.8s
+2026-12-08 23:32:00,045 [INFO] THROTTLING: pod=qos-guaranteed-pod phase=stress ops/s=413.2 cpu=0.356 cores nr_throttled=262/904 (29.0%) throttled=1.4s max_stall=1.1s
+2026-12-08 23:32:00,045 [INFO] THROTTLING: pod=qos-guaranteed-pod phase=recovery ops/s=258.1 cpu=0.399 cores nr_throttled=401/410 (97.8%) throttled=6.7s max_stall=1.0s
+2026-12-08 23:32:00,045 [INFO] RESULT: pod=qos-guaranteed-pod qos=Guaranteed final_state=Running degradation=-177.4% oom_killed=False restarts=0
+2026-12-08 23:32:00,311 [INFO] WORKER qos-burstable-pod | START pod=qos-burstable-pod fib_n=20 cpu.max=60000/100000 cpu.weight=24
+2026-12-08 23:32:00,314 [INFO] THROTTLING: pod=qos-burstable-pod phase=baseline ops/s=221.5 cpu=0.442 cores nr_throttled=438/546 (80.2%) throttled=9.9s max_stall=8.8s
+2026-12-08 23:32:00,314 [INFO] THROTTLING: pod=qos-burstable-pod phase=stress ops/s=183.4 cpu=0.160 cores nr_throttled=0/905 (0.0%) throttled=0.0s max_stall=1.1s
+2026-12-08 23:32:00,314 [INFO] THROTTLING: pod=qos-burstable-pod phase=recovery ops/s=384.9 cpu=0.591 cores nr_throttled=312/412 (75.7%) throttled=4.8s max_stall=1.0s
+2026-12-08 23:32:00,314 [INFO] RESULT: pod=qos-burstable-pod qos=Burstable final_state=Running degradation=17.2% oom_killed=False restarts=0
+2026-12-08 23:32:00,569 [INFO] WORKER qos-besteffort-pod | START pod=qos-besteffort-pod fib_n=20 cpu.max=max/100000 cpu.weight=1
+2026-12-08 23:32:00,571 [INFO] THROTTLING: pod=qos-besteffort-pod phase=baseline ops/s=328.6 cpu=0.675 cores nr_throttled=0/0 (0.0%) throttled=0.0s max_stall=10.2s
+2026-12-08 23:32:00,572 [INFO] THROTTLING: pod=qos-besteffort-pod phase=stress ops/s=34.5 cpu=0.031 cores nr_throttled=0/0 (0.0%) throttled=0.0s max_stall=1.3s
+2026-12-08 23:32:00,572 [INFO] THROTTLING: pod=qos-besteffort-pod phase=recovery ops/s=597.3 cpu=0.918 cores nr_throttled=0/0 (0.0%) throttled=0.0s max_stall=1.0s
+2026-12-08 23:32:00,572 [INFO] RESULT: pod=qos-besteffort-pod qos=BestEffort final_state=Running degradation=89.5% oom_killed=False restarts=0
+2026-12-08 23:32:00,572 [INFO] PEAK: node CPU during stress = 3831m of 4000m (96%)
+2026-12-08 23:32:00,573 [INFO] QOS HIERARCHY: stress/baseline speed G=2.77 B=0.83 BE=0.10 -> respected=True
+2026-12-08 23:32:00,577 [INFO] qos_performance_report.json записан
+2026-12-08 23:32:00,578 [INFO] STOP: Lab 5 workload execution finished successfully

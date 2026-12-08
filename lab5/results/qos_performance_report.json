@@ -1,0 +1,244 @@
+{
+  "experiment_info": {
+    "lab_name": "Lab 5: QoS Enforcement & CPU Starvation in MicroShift (MINC)",
+    "variant": "A: CPU Starvation & CFS Throttling Analysis",
+    "timestamp": "2026-12-08T20:32:00Z",
+    "orchestrator": {
+      "name": "127.0.0.1.nip.io",
+      "kubelet": "v1.32.8",
+      "os_image": "CentOS Stream 9",
+      "kernel": "7.2.11-300.fc45.aarch64",
+      "container_runtime": "cri-o://1.32.8-2.rhaos4.19.git6140265.el9",
+      "cpu_capacity_m": 4000.0,
+      "cpu_allocatable_m": 4000.0,
+      "memory_capacity_mi": 5891
+    },
+    "workload": "python3 recursive fib(20) loop, 1 task = 1000 calls",
+    "node_stress": {
+      "tool": "python cpu burner",
+      "workers": 8,
+      "requests_cpu_m": 3045,
+      "qos_class": "Burstable",
+      "image": "python:3.12-slim"
+    },
+    "phases_sec": {
+      "baseline": 65.1,
+      "stress": 90.9,
+      "recovery": 41.1
+    }
+  },
+  "pods_performance": [
+    {
+      "pod_name": "qos-guaranteed-pod",
+      "qos_class": "Guaranteed",
+      "resources_config": {
+        "cpu_request": "400m",
+        "cpu_limit": "400m",
+        "memory_request": "128Mi",
+        "memory_limit": "128Mi"
+      },
+      "final_state": "Running",
+      "restart_count": 0,
+      "execution_metrics": {
+        "avg_task_duration_sec": 2.42,
+        "avg_task_duration_baseline_sec": 6.71,
+        "performance_degradation_pct": -177.4,
+        "oom_killed": false,
+        "evicted": false,
+        "throttling_observed": true,
+        "starvation_observed": false,
+        "phases": {
+          "baseline": {
+            "window_sec": 65.1,
+            "samples": 53,
+            "ops": 9699,
+            "ops_per_sec": 148.94,
+            "avg_task_duration_sec": 6.71,
+            "cpu_cores": 0.304,
+            "nr_periods": 560,
+            "nr_throttled": 475,
+            "throttled_ratio_pct": 84.8,
+            "throttled_sec": 11.17,
+            "max_stall_sec": 8.8,
+            "rate_cv_pct": 46.3
+          },
+          "stress": {
+            "window_sec": 90.9,
+            "samples": 90,
+            "ops": 37564,
+            "ops_per_sec": 413.16,
+            "avg_task_duration_sec": 2.42,
+            "cpu_cores": 0.356,
+            "nr_periods": 904,
+            "nr_throttled": 262,
+            "throttled_ratio_pct": 29.0,
+            "throttled_sec": 1.44,
+            "max_stall_sec": 1.1,
+            "rate_cv_pct": 74.1
+          },
+          "recovery": {
+            "window_sec": 41.1,
+            "samples": 41,
+            "ops": 10600,
+            "ops_per_sec": 258.13,
+            "avg_task_duration_sec": 3.87,
+            "cpu_cores": 0.399,
+            "nr_periods": 410,
+            "nr_throttled": 401,
+            "throttled_ratio_pct": 97.8,
+            "throttled_sec": 6.73,
+            "max_stall_sec": 1.0,
+            "rate_cv_pct": 13.7
+          }
+        }
+      }
+    },
+    {
+      "pod_name": "qos-burstable-pod",
+      "qos_class": "Burstable",
+      "resources_config": {
+        "cpu_request": "150m",
+        "cpu_limit": "600m",
+        "memory_request": "64Mi",
+        "memory_limit": "128Mi"
+      },
+      "final_state": "Running",
+      "restart_count": 0,
+      "execution_metrics": {
+        "avg_task_duration_sec": 5.45,
+        "avg_task_duration_baseline_sec": 4.51,
+        "performance_degradation_pct": 17.2,
+        "oom_killed": false,
+        "evicted": false,
+        "throttling_observed": true,
+        "starvation_observed": false,
+        "phases": {
+          "baseline": {
+            "window_sec": 65.1,
+            "samples": 53,
+            "ops": 14425,
+            "ops_per_sec": 221.51,
+            "avg_task_duration_sec": 4.51,
+            "cpu_cores": 0.442,
+            "nr_periods": 546,
+            "nr_throttled": 438,
+            "throttled_ratio_pct": 80.2,
+            "throttled_sec": 9.93,
+            "max_stall_sec": 8.8,
+            "rate_cv_pct": 45.6
+          },
+          "stress": {
+            "window_sec": 90.9,
+            "samples": 90,
+            "ops": 16677,
+            "ops_per_sec": 183.43,
+            "avg_task_duration_sec": 5.45,
+            "cpu_cores": 0.16,
+            "nr_periods": 905,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 1.1,
+            "rate_cv_pct": 73.9
+          },
+          "recovery": {
+            "window_sec": 41.1,
+            "samples": 41,
+            "ops": 15807,
+            "ops_per_sec": 384.93,
+            "avg_task_duration_sec": 2.6,
+            "cpu_cores": 0.591,
+            "nr_periods": 412,
+            "nr_throttled": 312,
+            "throttled_ratio_pct": 75.7,
+            "throttled_sec": 4.85,
+            "max_stall_sec": 1.0,
+            "rate_cv_pct": 14.5
+          }
+        }
+      }
+    },
+    {
+      "pod_name": "qos-besteffort-pod",
+      "qos_class": "BestEffort",
+      "resources_config": {
+        "cpu_request": "None",
+        "cpu_limit": "None",
+        "memory_request": "None",
+        "memory_limit": "None"
+      },
+      "final_state": "Running",
+      "restart_count": 0,
+      "execution_metrics": {
+        "avg_task_duration_sec": 28.99,
+        "avg_task_duration_baseline_sec": 3.04,
+        "performance_degradation_pct": 89.5,
+        "oom_killed": false,
+        "evicted": false,
+        "throttling_observed": false,
+        "starvation_observed": true,
+        "phases": {
+          "baseline": {
+            "window_sec": 65.1,
+            "samples": 53,
+            "ops": 21401,
+            "ops_per_sec": 328.63,
+            "avg_task_duration_sec": 3.04,
+            "cpu_cores": 0.675,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 10.2,
+            "rate_cv_pct": 47.1
+          },
+          "stress": {
+            "window_sec": 90.9,
+            "samples": 87,
+            "ops": 3136,
+            "ops_per_sec": 34.49,
+            "avg_task_duration_sec": 28.99,
+            "cpu_cores": 0.031,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 1.3,
+            "rate_cv_pct": 76.9
+          },
+          "recovery": {
+            "window_sec": 41.1,
+            "samples": 41,
+            "ops": 24527,
+            "ops_per_sec": 597.27,
+            "avg_task_duration_sec": 1.67,
+            "cpu_cores": 0.918,
+            "nr_periods": 0,
+            "nr_throttled": 0,
+            "throttled_ratio_pct": 0.0,
+            "throttled_sec": 0.0,
+            "max_stall_sec": 1.0,
+            "rate_cv_pct": 13.8
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "node_pressure_triggered": true,
+    "peak_node_cpu_millicores": 3831,
+    "node_cpu_capacity_millicores": 4000,
+    "node_conditions": {
+      "MemoryPressure": "False",
+      "DiskPressure": "False",
+      "PIDPressure": "False",
+      "Ready": "True"
+    },
+    "speed_ratio_stress_to_baseline": {
+      "Guaranteed": 2.774,
+      "Burstable": 0.828,
+      "BestEffort": 0.105
+    },
+    "qos_hierarchy_respected": true
+  }
+}
