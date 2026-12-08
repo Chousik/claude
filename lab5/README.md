@@ -9,7 +9,23 @@
 | pack.sh | собирает 4 артефакта в submission/ и lab5_submission.zip |
 | template/ | исходные шаблоны отчётов из задания |
 
-## 0. Окружение (macOS, Apple Silicon)
+## Под ключ (macOS, Apple Silicon)
+
+```sh
+cd lab5
+./setup_and_run.sh
+```
+
+Скрипт сам ставит podman и kubectl (brew), скачивает minc в bin/, создаёт podman machine lab5-minc
+(rootful, 4 vCPU, 6 GB), поднимает MicroShift (minc create), ждёт Ready узла и запускает эксперимент.
+kubeconfig пишется в lab5/.kube/minc.kubeconfig, ~/.kube/config и Docker Desktop не трогаются.
+Первый запуск 15-25 минут (образы), повторный около 6 минут. Лог установки: setup.log.
+
+После прогона: ./setup_and_run.sh teardown (minc delete + остановка машины).
+
+Ниже то же самое вручную.
+
+## 0. Окружение вручную
 
 Нужно меньше 8 ГБ RAM, поэтому Docker Desktop на время лабы лучше закрыть.
 
@@ -41,6 +57,18 @@ python3 load_generator.py --check
 ```
 
 Должен показать узел Ready и cpu_capacity_m (лучше 4000, то есть 4 ядра).
+
+Скрипт работает только с локальным API server (127.0.0.1 / localhost / 0.0.0.0), чтобы случайно не попасть
+в рабочий кластер. Другой контекст: --context ИМЯ.
+
+Если connection refused на 0.0.0.0:ПОРТ, значит кластер не запущен:
+
+```sh
+podman machine list            # машина должна быть Running, иначе podman machine start
+minc status                    # container и apiserver running, иначе minc create
+minc generate-kubeconfig       # после перезапуска порт API другой
+oc get nodes
+```
 
 ## 2. Эксперимент (~5 минут, первый раз плюс скачивание образов)
 

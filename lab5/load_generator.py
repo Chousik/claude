@@ -56,6 +56,7 @@ SEC_CTX = {
 }
 
 CLI = "kubectl"
+CTX = []                # ["--context", имя], если задан --context
 log = logging.getLogger("lab5")
 
 
@@ -74,7 +75,7 @@ def setup_logging(out_dir):
 def k(args, check=True, timeout=180, stdin=None):
     """Вызов oc/kubectl, возвращает stdout."""
     try:
-        p = subprocess.run([CLI] + args, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        p = subprocess.run([CLI] + CTX + args, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            universal_newlines=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         if check:
@@ -83,6 +84,26 @@ def k(args, check=True, timeout=180, stdin=None):
     if check and p.returncode != 0:
         raise RuntimeError("%s %s\n%s" % (CLI, " ".join(args), p.stderr.strip()))
     return p.stdout
+
+
+def cluster_guard(force):
+    """Не даём случайно запустить эксперимент в чужом (рабочем) кластере."""
+    ctx = k(["config", "current-context"], check=False).strip() if not CTX else CTX[1]
+    server = k(["config", "view", "--minify", "-o", "jsonpath={.clusters[0].cluster.server}"],
+               check=False).strip()
+    print("kubeconfig context: %s, API server: %s" % (ctx or "?", server or "?"))
+    local = any(h in server for h in ("127.0.0.1", "localhost", "0.0.0.0", "[::1]", "api.crc.testing"))
+    if not local and not force:
+        sys.exit("API server %s не похож на локальный MicroShift/MINC.\n"
+                 "Переключитесь на контекст MINC (oc config use-context ...) или передайте --context ИМЯ.\n"
+                 "Если это точно ваш тестовый кластер: --force" % server)
+    try:
+        k(["get", "--raw", "/readyz"], timeout=20)
+    except RuntimeError as e:
+        last = str(e).strip().splitlines()[-1]
+        sys.exit("Кластер недоступен (%s): %s\n"
+                 "Проверьте: podman machine list (машина Running), minc status (container и apiserver running).\n"
+                 "После перезапуска MINC порт API меняется: заново minc generate-kubeconfig." % (server, last))
 
 
 def kj(args, **kw):
@@ -655,11 +676,16 @@ def main():
     ap.add_argument("--keep", action="store_true", help="не удалять поды после эксперимента")
     ap.add_argument("--check", action="store_true", help="только проверить доступ к кластеру")
     ap.add_argument("--cleanup", action="store_true", help="удалить namespaces лабораторной")
+    ap.add_argument("--context", default=None, help="контекст kubeconfig (по умолчанию текущий)")
+    ap.add_argument("--force", action="store_true", help="разрешить нелокальный API server")
     a = ap.parse_args()
 
     CLI = a.cli or ("oc" if shutil.which("oc") else "kubectl")
     if not shutil.which(CLI):
         sys.exit("Не найден %s. Установите oc или kubectl (см. README.md)" % CLI)
+    if a.context:
+        CTX[:] = ["--context", a.context]
+    cluster_guard(a.force)
 
     if a.cleanup:
         delete_ns(NS_STRESS)

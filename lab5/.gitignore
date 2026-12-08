@@ -1,0 +1,6 @@
+bin/
+.kube/
+setup.log
+results.tar.gz
+lab5_submission.zip
+__pycache__/
