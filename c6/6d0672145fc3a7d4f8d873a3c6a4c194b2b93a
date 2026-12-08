@@ -1,0 +1,18 @@
+lab5/load_generator.py
+  h_57ec2d7b28ae8a 245-247,256-257,299-300,305-307,317-318,325-331,592-593,617-621,635-636,639,660,668-670,672-675
+lab5/results_run1/raw/0
+  h_57ec2d7b28ae8a 1-246
+lab5/setup_and_run.sh
+  h_57ec2d7b28ae8a 123-127,129-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c66d0672145fc3a7d4f8d873a3c6a4c194b2b93a",
+  "prompts": {},
+  "humans": {
+    "h_57ec2d7b28ae8a": {
+      "author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
