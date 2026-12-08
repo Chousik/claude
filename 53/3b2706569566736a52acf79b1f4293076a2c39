@@ -1,0 +1,20 @@
+lab5/.gitignore
+  h_57ec2d7b28ae8a 1-6
+lab5/README.md
+  h_57ec2d7b28ae8a 12-28,61-72
+lab5/load_generator.py
+  h_57ec2d7b28ae8a 59,78,89-108,679-680,686-688
+lab5/setup_and_run.sh
+  h_57ec2d7b28ae8a 1-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "533b2706569566736a52acf79b1f4293076a2c39",
+  "prompts": {},
+  "humans": {
+    "h_57ec2d7b28ae8a": {
+      "author": "Zahar Silev <chousik@mts.ru>"
+    }
+  }
+}
