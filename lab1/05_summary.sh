@@ -76,14 +76,15 @@ cat > "$S" <<EOF
 | Время старта среды (sec) | 0 | $(f2 "$boot") (cold boot; создание с нуля ${launch}) | $(f2 "$start") |
 | Время выполнения Workload (sec) | ${hW} | ${vW} ($(pct "$vW" "$hW")) | ${cW} ($(pct "$cW" "$hW")) |
 | Скорость bulk / small (Gbit/s) | $(g "$hB") / $(g "$hS") | $(g "$vB") / $(g "$vS") | $(g "$cB") / $(g "$cS") |
-| CPU на 1 Gbit, мс | $(awk -v x="$hC" 'BEGIN{printf "%.2f", x*1000}') | $(awk -v x="$vC" 'BEGIN{printf "%.2f", x*1000}') | $(awk -v x="$cC" 'BEGIN{printf "%.2f", x*1000}') |
-| Overhead CPU / RAM (%) | 0% / 0% | $(pct "$vC" "$hC") / $(ram_ovh "$vU" "$vR") | $(pct "$cC" "$hC") / $(ram_ovh "$cU" "$cR") |
+| CPU на 1 Gbit, мс (справочно, с хоста) | $(awk -v x="$hC" 'BEGIN{printf "%.2f", x*1000}') | $(awk -v x="$vC" 'BEGIN{printf "%.2f", x*1000}') | $(awk -v x="$cC" 'BEGIN{printf "%.2f", x*1000}') |
+| Overhead CPU / RAM (%) | 0% / 0% | $(pct "$vW" "$hW") / $(ram_ovh "$vU" "$vR") | $(pct "$cW" "$hW") / $(ram_ovh "$cU" "$cR") |
 | Топ-3 системных вызова (strace) | $(top3_host "$H/syscalls_host.txt") | $(top3_strace "$V/strace_vm.txt") | $(top3_strace "$C/strace_container.txt") |
 | PID процесса виден с Хоста? | Да | Нет (только PID qemu) | Да |
 
 Пояснения к метрикам:
-- Overhead CPU: процессорное время на хосте на 1 Gbit переданных данных относительно baseline.
-  Для ВМ — CPU-время процесса qemu, для контейнера — CPU-время ВМ Docker Desktop (минус фон в простое).
+- Overhead CPU: замедление workload относительно baseline (на одном ядре).
+- CPU на 1 Gbit (справочно): для ВМ — CPU-время qemu, для контейнера — CPU-время ВМ Docker Desktop минус фон в простое.
+  Если фон ВМ Docker большой и плавает (HV_IDLE_CPU_RATE > 0.2), значение для контейнера недостоверно.
 - Overhead RAM: память, занятая средой сверх самой нагрузки, в % от лимита ${LIMIT_MEM_GB} GB.
   ВМ: MemTotal−MemAvailable в госте (${vU:-n/a} MB); контейнер: docker stats (${cU:-n/a} MB); нагрузка (peak RSS): host ${hR:-n/a}, vm ${vR:-n/a}, ct ${cR:-n/a} MB.
 - Syscalls хоста сняты через fs_usage (числа вызовов за прогон), ВМ/контейнера — strace -c (вызовов в секунду под strace).

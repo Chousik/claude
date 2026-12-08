@@ -1,0 +1,61 @@
+{
+  "experiment_info": {
+    "lab_name": "Lab 2: QoS Enforcement & Burst Overcommitment",
+    "variant": "Variant A / B / C",
+    "timestamp": "2026-11-17T12:00:00Z"
+  },
+  "pods_performance": [
+    {
+      "pod_name": "qos-guaranteed-pod",
+      "qos_class": "Guaranteed",
+      "resources_config": {
+        "cpu_request": "500m",
+        "cpu_limit": "500m",
+        "memory_request": "256Mi",
+        "memory_limit": "256Mi"
+      },
+      "final_state": "Running",
+      "execution_metrics": {
+        "avg_task_duration_sec": 4.12,
+        "oom_killed": false,
+        "throttling_observed": false
+      }
+    },
+    {
+      "pod_name": "qos-burstable-pod",
+      "qos_class": "Burstable",
+      "resources_config": {
+        "cpu_request": "200m",
+        "cpu_limit": "800m",
+        "memory_request": "128Mi",
+        "memory_limit": "256Mi"
+      },
+      "final_state": "Running",
+      "execution_metrics": {
+        "avg_task_duration_sec": 7.85,
+        "oom_killed": false,
+        "throttling_observed": true
+      }
+    },
+    {
+      "pod_name": "qos-besteffort-pod",
+      "qos_class": "BestEffort",
+      "resources_config": {
+        "cpu_request": "None",
+        "cpu_limit": "None",
+        "memory_request": "None",
+        "memory_limit": "None"
+      },
+      "final_state": "Evicted / OOMKilled",
+      "execution_metrics": {
+        "avg_task_duration_sec": null,
+        "oom_killed": true,
+        "throttling_observed": true
+      }
+    }
+  ],
+  "summary": {
+    "node_pressure_triggered": true,
+    "qos_hierarchy_respected": true
+  }
+}

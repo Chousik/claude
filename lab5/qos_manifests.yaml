@@ -1,0 +1,193 @@
+# ЛР5, вариант А: CPU Starvation & CFS Throttling Analysis
+# Три пода с одинаковой CPU-нагрузкой (рекурсивный Фибоначчи) и разными классами QoS:
+#   Guaranteed: cpu 400m/400m, memory 128Mi/128Mi (requests == limits)
+#   Burstable:  cpu 150m/600m, memory 64Mi/128Mi  (limits > requests)
+#   BestEffort: секции resources нет
+# Каждый под раз в секунду печатает счётчик выполненных операций и cpu.stat своего cgroup.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab5-qos
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cpu-worker
+  namespace: lab5-qos
+data:
+  cpu_worker.py: |
+    import os, sys, time
+
+    FIB_N = int(os.environ.get("FIB_N", "20"))
+    POD = os.environ.get("POD_NAME", "?")
+
+    def fib(n):
+        return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+    def read_kv(path):
+        d = {}
+        with open(path) as f:
+            for line in f:
+                p = line.split()
+                if len(p) == 2:
+                    d[p[0]] = int(p[1])
+        return d
+
+    def cpu_stat():
+        # cgroup v2: /sys/fs/cgroup/cpu.stat (usage_usec, nr_periods, nr_throttled, throttled_usec)
+        for p in ("/sys/fs/cgroup/cpu.stat", "/sys/fs/cgroup/cpu,cpuacct/cpu.stat", "/sys/fs/cgroup/cpu/cpu.stat"):
+            try:
+                d = read_kv(p)
+                break
+            except OSError:
+                d = {}
+        if "usage_usec" not in d:  # cgroup v1
+            for p in ("/sys/fs/cgroup/cpu,cpuacct/cpuacct.usage", "/sys/fs/cgroup/cpuacct/cpuacct.usage"):
+                try:
+                    with open(p) as f:
+                        d["usage_usec"] = int(f.read()) // 1000
+                    break
+                except OSError:
+                    pass
+        if "throttled_usec" not in d and "throttled_time" in d:
+            d["throttled_usec"] = d["throttled_time"] // 1000
+        return d
+
+    def cpu_max():
+        for p in ("/sys/fs/cgroup/cpu.max",):
+            try:
+                with open(p) as f:
+                    return f.read().strip().replace(" ", "/")
+            except OSError:
+                pass
+        try:
+            q = open("/sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us").read().strip()
+            per = open("/sys/fs/cgroup/cpu,cpuacct/cpu.cfs_period_us").read().strip()
+            return q + "/" + per
+        except OSError:
+            return "unknown"
+
+    def weight():
+        for p in ("/sys/fs/cgroup/cpu.weight", "/sys/fs/cgroup/cpu,cpuacct/cpu.shares"):
+            try:
+                with open(p) as f:
+                    return f.read().strip()
+            except OSError:
+                pass
+        return "unknown"
+
+    print("START pod=%s fib_n=%d cpu.max=%s cpu.weight=%s" % (POD, FIB_N, cpu_max(), weight()), flush=True)
+    ops = 0
+    last = time.time()
+    while True:
+        fib(FIB_N)
+        ops += 1
+        now = time.time()
+        if now - last >= 1.0:
+            s = cpu_stat()
+            print("METRIC t=%.3f ops=%d usage_usec=%d nr_periods=%d nr_throttled=%d throttled_usec=%d" % (
+                now, ops, s.get("usage_usec", -1), s.get("nr_periods", 0),
+                s.get("nr_throttled", 0), s.get("throttled_usec", 0)), flush=True)
+            last = now
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-guaranteed-pod
+  namespace: lab5-qos
+  labels:
+    app: lab5-qos
+    qos: guaranteed
+spec:
+  restartPolicy: Always
+  containers:
+  - name: workload
+    image: docker.io/library/python:3.12-slim
+    command: ["python3", "-u", "/app/cpu_worker.py"]
+    env:
+    - name: POD_NAME
+      valueFrom: {fieldRef: {fieldPath: metadata.name}}
+    resources:
+      requests:
+        cpu: "400m"
+        memory: "128Mi"
+      limits:
+        cpu: "400m"
+        memory: "128Mi"
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      allowPrivilegeEscalation: false
+      capabilities: {drop: ["ALL"]}
+      seccompProfile: {type: RuntimeDefault}
+    volumeMounts:
+    - {name: app, mountPath: /app}
+  volumes:
+  - name: app
+    configMap: {name: cpu-worker}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-burstable-pod
+  namespace: lab5-qos
+  labels:
+    app: lab5-qos
+    qos: burstable
+spec:
+  restartPolicy: Always
+  containers:
+  - name: workload
+    image: docker.io/library/python:3.12-slim
+    command: ["python3", "-u", "/app/cpu_worker.py"]
+    env:
+    - name: POD_NAME
+      valueFrom: {fieldRef: {fieldPath: metadata.name}}
+    resources:
+      requests:
+        cpu: "150m"
+        memory: "64Mi"
+      limits:
+        cpu: "600m"
+        memory: "128Mi"
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      allowPrivilegeEscalation: false
+      capabilities: {drop: ["ALL"]}
+      seccompProfile: {type: RuntimeDefault}
+    volumeMounts:
+    - {name: app, mountPath: /app}
+  volumes:
+  - name: app
+    configMap: {name: cpu-worker}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-besteffort-pod
+  namespace: lab5-qos
+  labels:
+    app: lab5-qos
+    qos: besteffort
+spec:
+  restartPolicy: Always
+  containers:
+  - name: workload
+    image: docker.io/library/python:3.12-slim
+    command: ["python3", "-u", "/app/cpu_worker.py"]
+    env:
+    - name: POD_NAME
+      valueFrom: {fieldRef: {fieldPath: metadata.name}}
+    # секция resources намеренно отсутствует (BestEffort)
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      allowPrivilegeEscalation: false
+      capabilities: {drop: ["ALL"]}
+      seccompProfile: {type: RuntimeDefault}
+    volumeMounts:
+    - {name: app, mountPath: /app}
+  volumes:
+  - name: app
+    configMap: {name: cpu-worker}
